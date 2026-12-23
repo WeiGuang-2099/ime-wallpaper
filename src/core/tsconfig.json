@@ -1,0 +1,10 @@
+{
+  // 这里的代码只吃像素数组，浏览器和 Node 都要能跑，所以不给 DOM 和 Node 的类型：
+  // 谁在这个文件夹里用了 document、canvas 或 fs，检查就过不去。
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["."]
+}

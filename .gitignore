@@ -1,0 +1,29 @@
+# 用户自己的图，里面有画师作品和真人照片，永远不进仓库
+testpic/
+
+# 调研、设计、计划的文档只留在本机
+/docs/
+/*调研*.md
+
+# 装的包和打包结果
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 模型文件：许可证没定之前不放
+*.onnx
+*.ort
+lbpcascade*.xml
+models/
+
+# 临时截图和本机用的中间文件
+tmp/
+screenshots/
+*.log
+.DS_Store
+Thumbs.db
+
+# 编辑器和 Claude 的本机设置
+.vscode/
+.idea/
+.claude/settings.local.json

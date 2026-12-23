@@ -1,0 +1,27 @@
+{
+  "name": "ime-wallpaper",
+  "version": "0.0.0",
+  "private": true,
+  "description": "把任意图片做成 Windows 11 微软拼音候选框的背景图（非官方）",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && vite build",
+    "preview": "vite preview",
+    "check": "tsc -p src/core && tsc",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check:public": "node scripts/check-public.ts"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}
