@@ -1,0 +1,123 @@
+// 界面里不碰页面的部分：有哪几种样子、拖动怎么换算、话怎么说。
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { analyse } from '../src/core/analyse.ts';
+import { makeRecipe } from '../src/core/recipe.ts';
+import { looksFor, noteFor, subjectFor, type Mark } from '../src/ui/looks.ts';
+import { fadeFrom, moveBy, spanOf, STILL, stretch, zoomTo, type Nudge } from '../src/ui/nudge.ts';
+import { lengthsOf, SAMPLES, wordsOf } from '../src/ui/samples.ts';
+import { nameFor } from '../src/ui/save.ts';
+import { sayClarity, unclearWords } from '../src/ui/say.ts';
+import { checkedSettings } from '../src/ui/settings.ts';
+import { troubleWith } from '../src/ui/trouble.ts';
+import { sky, withPerson } from './pictures.ts';
+
+const mark = (radius: number, y = 0.2, more: Partial<Mark> = {}): Mark => ({ circle: { x: 0.5, y, radius }, face: true, tilt: 0, ...more });
+const about = (actual: number, expected: number, by = 1e-6) => assert.ok(Math.abs(actual - expected) <= by, `${actual} 应该是 ${expected}`);
+
+test('头小、下面露得出身子才有"露全身"；圈的不是脸、头太大、头歪得厉害都没有', () => {
+  assert.deepEqual(looksFor(undefined), ['light', 'dark', 'whole']);
+  assert.ok(looksFor(mark(0.05)).includes('body'));
+  for (const without of [mark(0.05, 0.2, { face: false }), mark(0.12), mark(0.05, 0.9), mark(0.05, 0.2, { tilt: 45 })]) assert.deepEqual(looksFor(without), ['light', 'dark', 'whole']);
+});
+
+test('没圈的时候当风景，圈了脸按脸摆，圈的不是脸就把圆心摆在正中间', () => {
+  const focus = { x: 0.3, y: 0.6 };
+  assert.deepEqual(subjectFor('subject', undefined, 1, focus), { kind: 'scene', focus });
+  const face = subjectFor('subject', mark(0.1), 0.5, focus);
+  assert.ok(face.kind === 'head');
+  about(face.heads[0].halfWidth, 0.2);
+  assert.equal(subjectFor('subject', mark(0.1, 0.2, { face: false }), 0.5, focus).kind, 'marked');
+  assert.equal(subjectFor('body', mark(0.05), 0.5, focus).kind, 'marked');
+  assert.equal(subjectFor('whole', mark(0.1), 0.5, focus).kind, 'whole');
+});
+
+test('名字下面的小字只在自动选中的那一种写"自动选的"', () => {
+  assert.deepEqual(['light', 'dark', 'body', 'whole'].map((look) => noteFor(look as 'light', 'light')), ['自动选的', '配白字', '', '有字的图用这个']);
+  assert.equal(noteFor('dark', 'dark'), '自动选的，配白字');
+  assert.equal(noteFor('light', 'dark'), '');
+});
+
+const { picture, head } = withPerson(sky(500, 900, [90, 150, 230], [230, 220, 210]), { x: 250, y: 300, radius: 80 });
+const recipe = makeRecipe(picture, analyse(picture), { kind: 'head', heads: [head] }, { tier: 'medium', fontSize: 16, perPage: 7 });
+const middle = (nudge: Nudge) => (spanOf(recipe, nudge).left + spanOf(recipe, nudge).right) / 2;
+const width = (nudge: Nudge) => spanOf(recipe, nudge).right - spanOf(recipe, nudge).left;
+
+test('放大缩小时，主体的中间留在原地，再大再小也有个限度', () => {
+  for (const zoom of [0.5, 1.3, 2.5]) {
+    const bigger = zoomTo(recipe, { ...STILL, right: 40 }, zoom);
+    about(middle(bigger), middle({ ...STILL, right: 40 }));
+    about(width(bigger), width(STILL) * zoom);
+  }
+  assert.equal(zoomTo(recipe, STILL, 99).zoom, 4);
+  assert.equal(zoomTo(recipe, STILL, 0).zoom, 0.4);
+});
+
+test('拉主体的一头，那一头跟着鼠标走，另一头对称', () => {
+  const start = spanOf(recipe, STILL);
+  const after = spanOf(recipe, stretch(recipe, STILL, 60));
+  about(after.right, start.right + 60);
+  about(after.left, start.left - 60);
+});
+
+test('往旁边拖多少就挪多少，但主体挪不出画布，图也不会从候选框里跑掉', () => {
+  about(middle(moveBy(recipe, STILL, -300, 0, picture.height)), middle(STILL) - 300);
+  about(middle(moveBy(recipe, STILL, -9999, 0, picture.height)), 200);
+  about(middle(moveBy(recipe, STILL, 9999, 0, picture.height)), 2950);
+  const { scale, toY, fromY } = recipe.placement;
+  for (const down of [-9999, 9999]) {
+    const top = toY - fromY * scale + moveBy(recipe, STILL, 0, down, picture.height).down;
+    assert.ok(top < 2183 / 2 && top + picture.height * scale > 2183 / 2, `图在 ${top} 到 ${top + picture.height * scale}`);
+  }
+});
+
+test('淡出的起点拖到哪儿就从哪儿开始，不会拖过头', () => {
+  const { left } = recipe.placement;
+  about(fadeFrom(recipe, STILL, left - 400).fade ?? 0, 370);
+  assert.equal(fadeFrom(recipe, STILL, 2999).fade, 0);
+});
+
+test('看不清时说清楚是第几个词，该怎么办；整句的最后一个词只提醒', () => {
+  const clear = { words: [15, 12, 9], buttons: [8, 8, 8] };
+  const tally = (unclear: number) => ({ unclear, worst: 1 });
+  const typing = (words: number, buttons: number, last: number) => ({ words: tally(words), buttons: tally(buttons), lastWords: tally(last) });
+  assert.deepEqual(sayClarity({ shown: clear, typing: typing(0, 0, 0) }, false), { text: '字和按钮都看得清。', bad: false });
+  assert.deepEqual(sayClarity({ shown: clear, typing: typing(0, 0, 0.3) }, false), { text: '字和按钮都看得清。打整句时，最后一个词可能看不清。', bad: false });
+  const mixed = { words: [15, 3, 4], buttons: [8, 8, 8] };
+  assert.deepEqual(unclearWords(mixed), [1, 2]);
+  assert.match(sayClarity({ shown: mixed }, true).text, /^第 2、3 个词压在图上，看不清。把图往右拖/);
+  assert.equal(sayClarity({ shown: clear, typing: typing(0.1, 0, 0) }, false).bad, true);
+  assert.match(sayClarity({ shown: { words: [15], buttons: [8, 2, 8] } }, false).text, /按钮看不清/);
+});
+
+test('打不开的文件按内容认，不看后缀', () => {
+  const says = (bytes: string, size = 100) => {
+    const { title, lines } = troubleWith('a.jpg', size, Uint8Array.from(bytes, (c) => c.charCodeAt(0)));
+    return title + lines.join('');
+  };
+  assert.match(says('', 0), /是空的/);
+  assert.match(says('\0\0\0\x18ftypheic\0\0\0\0mif1heic'), /HEIC/);
+  assert.match(says('\0\0\0\x1cftypmif1\0\0\0\0mif1avif'), /坏了/); // AVIF 的外壳和 HEIC 一样
+  assert.match(says('\0\0\0\x18ftypisom\0\0\0\0isomiso2'), /不是图片/); // 视频
+  for (const start of ['8BPS', 'II*\0', 'MM\0*', '<svg xmlns=', '<?xml version']) assert.match(says(start), /另存成 JPG/);
+  for (const start of ['\x89PNG', '\xff\xd8\xff', 'GIF89a', 'RIFF\0\0\0\0WEBP', 'BM']) assert.match(says(start), /坏了/);
+  for (const start of ['%PDF-1.7', 'RIFF\0\0\0\0WAVE', 'hello']) assert.match(says(start), /不是图片/);
+});
+
+test('存过的设置一项一项核对，不对的用平常的', () => {
+  const usual = { tier: 'medium', fontSize: 16, perPage: 7 };
+  for (const broken of [null, 'x', [], {}, { tier: '巨大', fontSize: '16', perPage: 99 }]) assert.deepEqual(checkedSettings(broken), usual);
+  assert.deepEqual(checkedSettings({ tier: 'large', fontSize: 20, perPage: 5, more: 1 }), { tier: 'large', fontSize: 20, perPage: 5 });
+});
+
+test('试打的句子：拼音前面正好九个字，候选够九个，"你好"就是平时最常见的样子', () => {
+  for (const { before, previous } of Object.values(SAMPLES)) assert.ok([...before].length === 9 && previous.length > 9, before);
+  assert.deepEqual(lengthsOf(wordsOf('hello', 7)), [2, 2, 1, 1, 1, 1, 1]);
+  assert.equal(wordsOf('sentence', 9).length, 9);
+  assert.equal(wordsOf('hello', 3).length, 3);
+});
+
+test('导出的名字跟着原图走，不留 Windows 不让用的符号', () => {
+  assert.equal(nameFor('海边.的 人.jpg'), '海边.的 人-候选框背景.png');
+  assert.equal(nameFor('a:b?.png'), 'a b -候选框背景.png');
+});
