@@ -32,6 +32,7 @@ button.go:disabled { opacity: .5; cursor: default; }
 button.plain { height: auto; padding: 0; border: 0; background: none; color: var(--chosen); text-decoration: underline; text-underline-offset: 3px; }
 button.plain:hover { color: var(--ink); }
 aside button.plain { color: var(--ink); }
+a.plain { color: var(--chosen); text-underline-offset: 3px; }
 select { height: 28px; border: 1px solid var(--edge); border-radius: 4px; background: #f4f4f4; padding: 0 2px; }
 
 main { height: 100%; display: grid; grid-template-columns: minmax(0, 970px) minmax(300px, 1fr); }

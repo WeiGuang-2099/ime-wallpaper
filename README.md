@@ -12,7 +12,7 @@
 |---|---|
 | 版式 | 用 41 张图试过，已经定了。主体圈在同一个地方时，和认可过的成品逐个像素比，每个数最多差 1（一共 256 级） |
 | 界面 | 能用了：放图、圈主体、挑样子、拖着改、换底色、导出 |
-| 自动找头 | 做好了。拿试看时的 83 张图比，81 张找到的一样；另外 2 张上有大字，试看时用了系统的文字识别，网页里没有，要自己挑“整张放进去”，或者圈住字。规则就是对着这些图调的，没见过的图准不准还没量。模型的许可证没定，所以不在仓库里，见下面的“自动找头” |
+| 自动找头 | 做好了。拿试看时的 83 张图比，81 张找到的一样；另外 2 张上有大字，试看时用了系统的文字识别，网页里没有，要自己挑“整张放进去”，或者圈住字。规则就是对着这些图调的，没见过的图准不准还没量。模型不在仓库里，要自己下载，见下面的“自动找头” |
 | 直接设成输入法背景 | 没开始，现在要照着页面上的步骤去系统设置里选 |
 
 候选框有多大，只用一张真实截图核对过（高度"小"、字号 14），其他高度和字号是推算的。
@@ -36,13 +36,13 @@ npm run build
 
 ### 自动找头
 
-找头要用三个别人做的小文件。其中找头的模型，页面上写的是 MIT，文件里写的是 AGPL-3.0，本项目的许可证又还没定，所以仓库里不放。想用的话自己下载，改成这样的名字放进 `models` 文件夹，再打包：
+找头要用三个别人做的小文件，仓库里没有放。想用的话自己下载，改成这样的名字放进 `models` 文件夹，再打包：
 
-| 放成 | 来源 | 做什么 |
-|---|---|---|
-| `models/head.onnx` | [deepghs/anime_head_detection](https://huggingface.co/deepghs/anime_head_detection) 的 v1.6_t_yv9，7,237,449 字节 | 找头 |
-| `models/yunet.onnx` | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) 的 2023mar 版，232,589 字节 | 找眼睛 |
-| `models/lbpcascade_animeface.xml` | [nagadomi/lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface) | 找眼睛 |
+| 放成 | 来源 | 做什么 | 许可证 |
+|---|---|---|---|
+| `models/head.onnx` | [deepghs/anime_head_detection](https://huggingface.co/deepghs/anime_head_detection) 的 v1.6_t_yv9，7,237,449 字节 | 找头 | 页面上写 MIT，文件里写 AGPL-3.0 |
+| `models/yunet.onnx` | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) 的 2023mar 版，232,589 字节 | 找眼睛 | MIT |
+| `models/lbpcascade_animeface.xml` | [nagadomi/lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface) | 找眼睛 | MIT |
 
 三个都在，打包出来的网页就会自己找头，还是一个文件、不用联网，大小从 78 KB 变成 14 MB。少一个就和没有一样：照样能打包、能用，头要自己圈。
 
@@ -94,4 +94,10 @@ npm run build
 
 ## 许可证
 
-还没定。定下来之前，代码可以看，但没有授权别人使用、修改或再次发布。
+按 [AGPL-3.0](LICENSE) 开源。谁都可以用、改、再发布，但改过的版本也要按同样的许可证公开源码，放到网上给别人用的也算。
+
+选它是因为找头的模型：文件里写的就是 AGPL-3.0，做训练工具的公司也[说用它训练出来的模型都按 AGPL-3.0](https://www.ultralytics.com/license)。网页里带的其他几样（YuNet、lbpcascade_animeface、跑模型的 onnxruntime-web）都是 MIT，可以放在一起。
+
+做出来的图片不受这个许可证约束。原图是谁画的，版权还是谁的。
+
+Copyright (C) 2026 WeiGuang-2099

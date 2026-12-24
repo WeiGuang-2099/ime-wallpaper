@@ -10,7 +10,7 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# 模型文件：许可证没定之前不放
+# 模型文件：不放进仓库，自己下载，见 README
 *.onnx
 *.ort
 lbpcascade*.xml
