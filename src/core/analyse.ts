@@ -28,6 +28,13 @@ export interface Analysis {
   readonly overview: Raster;
 }
 
+/** 全透明的图，里面什么都没有。 */
+export class AllClear extends Error {
+  constructor() {
+    super('这张图是全透明的，里面没有东西。');
+  }
+}
+
 export function analyse(picture: Raster): Analysis {
   const { data, width, height } = picture;
   let clear = 0;
@@ -36,7 +43,7 @@ export function analyse(picture: Raster): Analysis {
     if (data[i] < 127.5) clear++;
     if (data[i] > most) most = data[i];
   }
-  if (most < 0.05 * 255) throw new Error('这张图是全透明的，里面没有东西。');
+  if (most < 0.05 * 255) throw new AllClear();
 
   const border = borderColour(picture);
   const overview = resize(picture, 64, 64, 'box');

@@ -11,7 +11,7 @@ const data = lookData();
 if (!data) throw new Error('先把 IME_LOOK_DIR 设成有 index.json 的文件夹');
 const [prefix = 'u', tone = 'auto'] = process.argv.slice(2);
 const pictures = Object.keys(data.pictures).filter((id) => id.startsWith(prefix));
-const jobs = pictures.flatMap((picture) => TIERS.map((tier): Job => ({ picture, tone: tone as Tone, tier })));
+const jobs = pictures.flatMap((picture) => TIERS.map((tier): Job => ({ picture, tone: tone as Tone | 'auto', tier })));
 
 const start = performance.now();
 const all = (await shareOut<Job, Finding[]>(new URL('../test/readability-worker.ts', import.meta.url), jobs, data, 14)).flat();

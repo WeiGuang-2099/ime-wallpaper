@@ -25,7 +25,8 @@ export function createRenderer(picture: Raster, cutout?: Cutout): Draw {
   const source: Raster = cutout ? { width: picture.width, height: picture.height, data: withAlpha(picture, cutout.alpha) } : picture;
   const hues = resize(picture, 48, Math.max(4, roundEven((48 * picture.height) / picture.width)), 'box');
   const halves = [source];
-  let latest = source;
+  /** 最近缩出来的几种大小。只看头和整张放进去的大小不一样，来回换时不用重新缩。 */
+  const recent: Raster[] = [];
 
   /** 先缩到比要画的大一点，再铺上去，才不会有锯齿。 */
   const reduced = (shrink: number, quick: boolean): Raster => {
@@ -41,8 +42,13 @@ export function createRenderer(picture: Raster, cutout?: Cutout): Draw {
     const k = Math.max(shrink / 0.9, 0.02);
     const width = Math.max(1, roundEven(source.width * k));
     const height = Math.max(1, roundEven(source.height * k));
-    if (latest.width !== width || latest.height !== height) latest = resize(source, width, height, 'lanczos');
-    return latest;
+    let small = recent.find((r) => r.width === width && r.height === height);
+    if (!small) {
+      small = resize(source, width, height, 'lanczos');
+      recent.push(small);
+      if (recent.length > 3) recent.shift();
+    }
+    return small;
   };
 
   return (recipe, scale, { strip = CANVAS_HEIGHT, quick = false } = {}) => {

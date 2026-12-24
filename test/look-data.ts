@@ -18,7 +18,7 @@ export interface Source {
 export interface Case {
   id: string;
   picture: string;
-  look: Tone;
+  look: Tone | 'auto';
   /** 用户认可过的那一张叫什么，空的是另外加的。 */
   accepted: string;
   settings: { tier: Tier; fs: number; n: number };

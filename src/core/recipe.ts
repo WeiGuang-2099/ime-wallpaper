@@ -22,34 +22,52 @@ export interface Recipe {
   readonly flat?: RGB;
 }
 
-/** auto 只在露出来的部分几乎全暗时用深色，别的都用浅色。 */
-export type Tone = 'auto' | 'light' | 'dark' | 'white';
+export type Tone = 'light' | 'dark' | 'white';
+
+/** 同一种摆法配三种底色，挑哪一种都不用重算。 */
+export interface Recipes extends Readonly<Record<Tone, Recipe>> {
+  /** 该用哪一种：只在露出来的部分几乎全暗时用深色，别的都用浅色。 */
+  readonly best: 'light' | 'dark';
+}
 
 const WHITE: RGB = [255, 255, 255];
 const FADE = 760;
 
-export function makeRecipe(picture: Raster, { border, cutout, overview }: Analysis, subject: Subject, settings: WindowSettings, tone: Tone = 'auto'): Recipe {
+export function makeRecipes(picture: Raster, { border, cutout, overview }: Analysis, subject: Subject, settings: WindowSettings): Recipes {
   const focus = subject.kind !== 'scene' || cutout ? { x: 0.5, y: 0.5 } : (subject.focus ?? salientPoint(picture));
   const placement = place(picture, subject, focus, settings, cutout);
   const found = tones(picture, overview, placement, settings);
-  const whiteText = tone === 'dark' || (tone === 'auto' && !cutout && found.bright < 0.18);
 
-  let base = whiteText ? found.dark : tone === 'white' ? WHITE : found.light;
+  let light = found.light;
   let shadow = false;
-  if (cutout && !whiteText && tone !== 'white') {
-    base = WHITE;
-    if (cutout.reason === 'plain' && Math.min(...border.colour) < 250) base = border.colour; // 用图自己的底色，没有接缝
-    if (cutout.reason === 'transparent' && paleRim(picture, cutout.alpha, base) > 0.35) {
-      base = softTint(picture, cutout);
+  if (cutout) {
+    light = WHITE;
+    if (cutout.reason === 'plain' && Math.min(...border.colour) < 250) light = border.colour; // 用图自己的底色，没有接缝
+    if (cutout.reason === 'transparent' && paleRim(picture, cutout.alpha, light) > 0.35) {
+      light = softTint(picture, cutout);
       shadow = true;
     }
   }
 
-  const recipe = { settings, placement, base, whiteText, fade: FADE, shadow };
-  const light = luminance(...border.colour);
-  // 太暗的颜色铺到黑字的按钮后面会看不清，太亮的铺到白字后面也是
-  const useful = whiteText ? light <= 0.27 : light >= 0.115;
-  return !cutout && border.share > 0.55 && useful ? { ...recipe, flat: border.colour } : recipe;
+  const edge = luminance(...border.colour);
+  const recipe = (base: RGB, whiteText: boolean, shaded: boolean): Recipe => {
+    const plain = { settings, placement, base, whiteText, fade: FADE, shadow: shaded };
+    // 太暗的颜色铺到黑字的按钮后面会看不清，太亮的铺到白字后面也是
+    const useful = whiteText ? edge <= 0.27 : edge >= 0.115;
+    return !cutout && border.share > 0.55 && useful ? { ...plain, flat: border.colour } : plain;
+  };
+  return {
+    light: recipe(light, false, shadow),
+    dark: recipe(found.dark, true, false),
+    white: recipe(WHITE, false, false),
+    best: !cutout && found.bright < 0.18 ? 'dark' : 'light',
+  };
+}
+
+/** 只要一种底色时用。auto 是该用哪种就用哪种。 */
+export function makeRecipe(picture: Raster, analysis: Analysis, subject: Subject, settings: WindowSettings, tone: Tone | 'auto' = 'auto'): Recipe {
+  const recipes = makeRecipes(picture, analysis, subject, settings);
+  return recipes[tone === 'auto' ? recipes.best : tone];
 }
 
 /** 主体边缘有几成和底色差不多。 */

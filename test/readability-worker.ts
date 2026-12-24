@@ -15,13 +15,13 @@ export const PER_PAGE: readonly number[] = [3, 4, 5, 6, 7, 8, 9];
 /** 一张图、一个高度，配上所有的字号和每页个数。分得细一点，几个线程才不会有的忙有的闲。 */
 export interface Job {
   picture: string;
-  tone: Tone;
+  tone: Tone | 'auto';
   tier: Tier;
 }
 
 export interface Finding {
   picture: string;
-  tone: Tone;
+  tone: Tone | 'auto';
   settings: WindowSettings;
   verdict: Verdict;
 }

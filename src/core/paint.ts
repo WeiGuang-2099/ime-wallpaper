@@ -43,31 +43,34 @@ function fillWith(colour: RGB, out: Float32Array): void {
   }
 }
 
-/** 左边的淡出从哪儿到哪儿。到主体的左边为止，图不够宽时窄一点。 */
-function leftFade(p: Placement, pictureLeft: number, fade: number): [from: number, to: number] {
-  const face = p.kind === 'face';
-  const full = face ? p.left - 30 : CANVAS_WIDTH * 0.8;
-  const from = Math.max(pictureLeft, full - fade);
-  return [from, Math.max(full, from + (face && p.left < pictureLeft ? 75 : 140))];
+/** 左边的淡出到这里为止，再往右图就全显出来了。 */
+export const fadeEnd = (p: Placement) => (p.kind === 'face' ? p.left - 30 : CANVAS_WIDTH * 0.8);
+
+/** 左边的淡出从画布的哪儿到哪儿。图不够宽时窄一点。 */
+export function leftFade({ placement: p, fade }: Recipe): [from: number, to: number] {
+  const pictureLeft = p.toX - p.fromX * p.scale;
+  const from = Math.max(pictureLeft, fadeEnd(p) - fade);
+  return [from, Math.max(fadeEnd(p), from + (p.kind === 'face' && p.left < pictureLeft ? 75 : 140))];
 }
 
 const glowFrom = (p: Placement) => Math.max(p.left - 640, 0);
 
 /** 从第几列开始才有图。左边全是底色，不用算，差不多能省一半时间。 */
-export function firstColumn(view: View, { placement: p, fade, shadow }: Recipe, cut: boolean): number {
-  const { left } = edgesOf(view, p);
-  let from = Math.min(leftFade(p, left, fade)[0], glowFrom(p));
-  if (cut) from = p.rotation || shadow ? 0 : left;
+export function firstColumn(view: View, recipe: Recipe, cut: boolean): number {
+  const { placement: p, shadow } = recipe;
+  let from = Math.min(leftFade(recipe)[0], glowFrom(p));
+  if (cut) from = p.rotation || shadow ? 0 : edgesOf(view, p).left;
   return clamp(Math.floor(from * view.scale) - 1, 0, view.width);
 }
 
 /** 普通的图。hues 是整张图缩成 48 像素宽，tint 是从图里取的浅色。 */
-export function paintFaded(view: View, { placement: p, base, whiteText, fade, flat }: Recipe, hues: Raster, tint: RGB, first: number): Paint {
+export function paintFaded(view: View, recipe: Recipe, hues: Raster, tint: RGB, first: number): Paint {
+  const { placement: p, base, whiteText, flat } = recipe;
   const { width, scale, across, down, distance: [a, b, c, d, e, f] } = view;
   const edges = edgesOf(view, p);
   const face = p.kind === 'face';
   const straight = p.rotation === 0;
-  const [fadeFrom, fadeTo] = leftFade(p, edges.left, fade);
+  const [fadeFrom, fadeTo] = leftFade(recipe);
   const glowStart = glowFrom(p);
   /** 主体离图的边还有多远，边上就淡出多宽。 */
   const room = (free: number) => clamp(free * 0.8, p.tight ? 32 : 60, 260);
