@@ -1,4 +1,4 @@
-// 测试用的假模型，仓库里不放真的。认头的这个真的在图上找肤色，所以缩放、留边、换算位置有一步错了都会露出来。
+// 测试用的假模型，算得快，也好指定答案。认头的这个真的在图上找肤色，所以缩放、留边、换算位置有一步错了都会露出来。
 import type { Cascade } from '../src/core/cascade.ts';
 import type { FaceModel } from '../src/core/faces.ts';
 import type { Finders } from '../src/core/find.ts';

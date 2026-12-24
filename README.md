@@ -23,17 +23,7 @@ npm install
 npm run build
 ```
 
-得到 `dist/输入法壁纸.html`。
-
-自动找头要用三个模型文件。打包前下载好，按下面的名字放进 `models` 文件夹：
-
-| 文件名 | 下载 | 许可证 |
-| --- | --- | --- |
-| `head.onnx` | [anime_head_detection](https://huggingface.co/deepghs/anime_head_detection/blob/main/head_detect_v1.6_t_yv9/model.onnx) | AGPL-3.0 |
-| `yunet.onnx` | [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) | MIT |
-| `lbpcascade_animeface.xml` | [lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface/blob/master/lbpcascade_animeface.xml) | MIT |
-
-不放也能打包，只是头要自己圈。
+得到 `dist/输入法壁纸.html`，14 MB，双击打开就能用。
 
 ## 用法
 
@@ -57,5 +47,7 @@ npm run build
 ## 许可证
 
 [AGPL-3.0](LICENSE)，Copyright (C) 2026 WeiGuang-2099
+
+`models` 里的三个文件是别人做的：[anime_head_detection](https://huggingface.co/deepghs/anime_head_detection)（AGPL-3.0）、[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)（MIT）和 [lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface)（MIT）。声明全文见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。
 
 例子里的画都已进入公有领域：维米尔《戴珍珠耳环的少女》、弗里德里希《雾海上的旅人》、葛饰北斋《神奈川冲浪里》。

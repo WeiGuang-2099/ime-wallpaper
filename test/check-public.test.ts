@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { problemsInCommit, problemsInPath, problemsInText } from '../scripts/check-public.ts';
+import { isReviewed, problemsInCommit, problemsInPath, problemsInText, PUBLIC_FILES } from '../scripts/check-public.ts';
 
 // 反例都拼出来写，免得这个文件自己也过不了检查
 const email = ['someone', 'example.com'].join('@');
@@ -19,18 +19,18 @@ test('图片、模型和本机文档不能进仓库', () => {
   }
 });
 
-test('README 里的例图按内容放行，换了内容或者换了地方都要重新看', () => {
+test('看过的图、模型和声明按内容认，换了内容或者换了地方都要重新看', () => {
   const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
+  for (const [path, id] of Object.entries(PUBLIC_FILES)) {
+    const data = read(path);
+    assert.equal(createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'), id, `${path} 和看过的不一样`); // 和 git hash-object 算出来的一样
+    assert.equal(isReviewed(path, id), true, path);
+    assert.equal(isReviewed(path, id.split('').reverse().join('')), false, `${path} 换了内容`);
+    assert.equal(isReviewed(`src/${path}`, id), false, `${path} 换了地方`);
+  }
   const pictures = [...read('README.md').toString('utf8').matchAll(/<img src="([^"]+)"/g)].map(([, path = '']) => path);
   assert.equal(pictures.length > 0, true);
-  for (const path of pictures) {
-    const data = read(path);
-    const id = createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'); // 和 git hash-object 算出来的一样
-    assert.deepEqual(problemsInPath(path, id), [], path);
-    assert.equal(problemsInPath(path, id.split('').reverse().join('')).length, 1, `${path} 换了内容`);
-    assert.equal(problemsInPath(`src/${path}`, id).length, 1, `${path} 换了地方`);
-    assert.equal(problemsInPath(path).length, 1, `${path} 不知道内容`);
-  }
+  for (const path of pictures) assert.equal(path in PUBLIC_FILES, true, `README 里的 ${path}`);
 });
 
 test('文字里的邮箱、本机路径、手机号和本机名字都要拦下', () => {

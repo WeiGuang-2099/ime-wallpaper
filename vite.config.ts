@@ -5,13 +5,16 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-/** 自动认头要用的文件。模型不在仓库里，自己放进 models 文件夹。 */
+/** 自动认头要用的文件。 */
 const PARTS = {
   runtime: at('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'),
   heads: at('models/head.onnx'),
   faces: at('models/yunet.onnx'),
   cascade: at('models/lbpcascade_animeface.xml'),
 };
+
+/** 这些都是别人的东西，他们的声明和 AGPL 全文要跟着网页一起走。 */
+const NOTICES = [at('THIRD-PARTY-NOTICES.txt'), at('LICENSE')];
 
 /** 把模型和跑模型的程序压缩后写在网页最后面。从硬盘上打开的网页读不了旁边的文件，只能这样带着。 */
 function withModels(): Plugin {
@@ -21,7 +24,11 @@ function withModels(): Plugin {
     name: 'with-models',
     transformIndexHtml: {
       order: 'post',
-      handler: () => (tags ??= Object.entries(PARTS).map(([name, file]) => ({ tag: 'script', attrs: { type: 'text/plain', 'data-part': name }, children: written(file), injectTo: 'body' }))),
+      handler: () =>
+        (tags ??= [
+          { tag: 'script', attrs: { type: 'text/plain', id: 'notices' }, children: NOTICES.map((file) => readFileSync(file, 'utf8')).join('\n\n'), injectTo: 'body' },
+          ...Object.entries(PARTS).map(([name, file]): HtmlTagDescriptor => ({ tag: 'script', attrs: { type: 'text/plain', 'data-part': name }, children: written(file), injectTo: 'body' })),
+        ]),
     },
   };
 }
