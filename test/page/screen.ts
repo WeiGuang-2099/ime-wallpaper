@@ -1,6 +1,7 @@
 // 打包好的网页，加上测试里常用的动作。
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -39,6 +40,7 @@ export class Screen {
     await build({ logLevel: 'error', build: { outDir: join(folder, 'page') }, mode: finds === 'models' ? 'production' : 'by-hand', resolve: { alias: finds === 'pretend' ? [pretend] : [] } });
     const url = pathToFileURL(join(folder, 'page', '输入法壁纸.html')).href;
     const screen = new Screen(await Page.start(url), folder, url);
+    await screen.page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
     await screen.put('人.png', PERSON);
     return screen;
   }
@@ -63,14 +65,33 @@ export class Screen {
     await this.page.open(this.#url);
     for (const name of names) {
       await this.page.dropFiles([this.file(name)]);
-      await this.page.until(`document.querySelector('#name').textContent === ${JSON.stringify(name)}`);
+      await this.shows(name);
     }
     await this.still();
   }
 
+  /** 重新打开网页，一次拖很多张进来，不等它们摆好。 */
+  async openAll(...names: string[]): Promise<void> {
+    await this.page.open(this.#url);
+    await this.page.dropFiles(names.map((name) => this.file(name)));
+    await this.page.until(`document.querySelector('main').dataset.phase === 'many'`);
+  }
+
+  /** 等到正在改的是这一张。 */
+  shows(name: string): Promise<void> {
+    return this.page.until(`document.title.startsWith(${JSON.stringify(name)})`);
+  }
+
   /** 等都画好。 */
   still(): Promise<void> {
-    return this.page.until(`document.querySelector('.looks').ariaBusy !== 'true'`);
+    return this.page.until(`document.querySelector('.looks').ariaBusy === 'false'`);
+  }
+
+  /** 网页存下来的文件。 */
+  async saved(name: string): Promise<Buffer> {
+    const at = this.file(name);
+    while (!existsSync(at)) await new Promise((resolve) => setTimeout(resolve, 20));
+    return readFile(at);
   }
 
   phase(): Promise<string> {
@@ -82,12 +103,23 @@ export class Screen {
   }
 
   visible(selector: string): Promise<boolean> {
-    return this.page.read(`document.querySelector(${JSON.stringify(selector)}).offsetParent !== null`);
+    return this.page.read(`document.querySelector(${JSON.stringify(selector)}).checkVisibility({ visibilityProperty: true })`);
+  }
+
+  /** 有哪几种样子能挑。 */
+  looks(): Promise<string[]> {
+    return this.page.read(`[...document.querySelectorAll('.chip')].map((chip) => chip.dataset.look)`);
   }
 
   /** 挑中的是哪一种样子。 */
   chosen(): Promise<string> {
-    return this.page.read(`document.querySelector('.look.on .pick input').value`);
+    return this.page.read(`document.querySelector('.chip[aria-checked=true]').dataset.look`);
+  }
+
+  /** 把滑条拉到这个数。 */
+  async slide(id: string, to: number): Promise<void> {
+    await this.page.read(`((slider) => { slider.value = '${to}'; for (const type of ['input', 'change']) slider.dispatchEvent(new Event(type, { bubbles: true })); })(document.querySelector('${id}'))`);
+    await this.still();
   }
 
   /** 原图上的一点在屏幕的哪儿，和原图显示得多高。 */
@@ -108,8 +140,8 @@ export class Screen {
     return { x: (left + width / 2) / 100, y: (top + height / 2) / 100, radius: height / 200, tilt };
   }
 
-  /** 画布上脸的中间在宽度的几分之几，有多少个像素。不写就是挑中的候选框。 */
-  face(canvas = '.look.on .pic canvas'): Promise<{ x: number; count: number }> {
+  /** 画布上脸的中间在宽度的几分之几，有多少个像素。不写就是正在改的候选框。 */
+  face(canvas = '.hero .pic canvas'): Promise<{ x: number; count: number }> {
     return this.page.read(`((canvas) => {
       const { data, width } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
       let sum = 0, count = 0;

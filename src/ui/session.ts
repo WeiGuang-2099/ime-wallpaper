@@ -1,11 +1,13 @@
-// 一张打开的图：读出像素，裁掉黑边，转向，记住算过的配方。
-import { analyse, salientPoint, type Analysis } from '../core/analyse.ts';
+// 一张打开的图：读出像素，裁掉黑边，转向，记住算过的配方。页面和后台线程都用它。
+import { AllClear, analyse, salientPoint, type Analysis } from '../core/analyse.ts';
+import { huesOf, type Hue } from '../core/hues.ts';
 import { makeRecipes, type Recipes } from '../core/recipe.ts';
 import { createRenderer, type Draw } from '../core/render.ts';
 import { crop, type Raster } from '../core/resample.ts';
 import { mirror, turnRight, withoutBars } from '../core/tidy.ts';
 import type { WindowSettings } from '../core/windowModel.ts';
 import { subjectFor, type Mark, type Ring, type Shape } from './looks.ts';
+import { ALL_CLEAR, TOO_LARGE, type Trouble } from './trouble.ts';
 
 /** 平时把图缩到最长边不超过这么多。圈的东西很小时多留一些，免得放大了糊，但也不超过 MOST。 */
 const USUAL = 2600;
@@ -13,14 +15,22 @@ const MOST = 6000;
 /** 圈的东西至少要有这么高，像素。候选框很宽、屏幕又很密的时候，头在屏幕上也就这么高。露全身时头小得多。 */
 const ENOUGH: Readonly<Record<Shape, number>> = { subject: 150, body: 40, whole: 0 };
 
+/** 图是怎么摆正的：先左右翻，再往右转几个 90 度。 */
+export interface Way {
+  readonly flipped: boolean;
+  readonly turns: number;
+}
+
 export interface Session {
   readonly picture: Raster;
   readonly draw: Draw;
   /** 透明图和纯色底的图，没有左边的淡出。 */
   readonly cutout: boolean;
+  /** 图里最多的几种颜色，怎么转都不变。 */
+  readonly hues: readonly Hue[];
   recipes(shape: Shape, mark: Mark | undefined, settings: WindowSettings): Recipes;
-  turn(): void;
-  flip(): void;
+  /** 转成这个方向。本来就是的话什么也不做，返回 false。 */
+  turnTo(way: Way): boolean;
   /** 圈的东西太小，按这种摆法会糊，就从原来的大图里重新取一次。图变了返回 true。 */
   sharpen(ring: Ring, shape: Shape): boolean;
   close(): void;
@@ -30,8 +40,7 @@ export interface Session {
 export function openSession(source: ImageBitmap, read?: (picture: Raster) => void): Session {
   const longest = Math.max(source.width, source.height);
   let limit = Math.min(longest, USUAL);
-  let turns = 0;
-  let flipped = false; // 先翻，再转
+  let way: Way = { flipped: false, turns: 0 };
   let picture: Raster;
   let analysis: Analysis;
   let focus: { x: number; y: number };
@@ -47,15 +56,17 @@ export function openSession(source: ImageBitmap, read?: (picture: Raster) => voi
   };
   const load = () => {
     let next = readPicture(source, limit);
-    if (flipped) next = mirror(next);
-    for (let i = 0; i < turns; i++) next = turnRight(next);
+    if (way.flipped) next = mirror(next);
+    for (let i = 0; i < way.turns; i++) next = turnRight(next);
     return next;
   };
   const first = load();
   read?.(first);
   take(first);
+  const hues = huesOf(analysis!.overview);
 
   return {
+    hues,
     get picture() {
       return picture;
     },
@@ -73,14 +84,11 @@ export function openSession(source: ImageBitmap, read?: (picture: Raster) => voi
       made.set(shape, { key, recipes });
       return recipes;
     },
-    turn() {
-      turns = (turns + 1) % 4;
-      take(turnRight(picture));
-    },
-    flip() {
-      flipped = !flipped;
-      turns = (4 - turns) % 4;
-      take(mirror(picture));
+    turnTo({ flipped, turns }) {
+      if (flipped === way.flipped && turns === way.turns) return false;
+      way = { flipped, turns };
+      take(load());
+      return true;
     },
     sharpen({ circle }, shape) {
       const high = 2 * circle.radius * picture.height;
@@ -92,6 +100,13 @@ export function openSession(source: ImageBitmap, read?: (picture: Raster) => voi
     },
     close: () => source.close(),
   };
+}
+
+/** 打不开时该说什么。不是图的毛病就接着往外抛。 */
+export function whyNot(error: unknown, name: string): Trouble {
+  if (error instanceof AllClear) return ALL_CLEAR(name);
+  if (error instanceof RangeError || error instanceof DOMException) return TOO_LARGE(name);
+  throw error;
 }
 
 function readPicture(source: ImageBitmap, limit: number): Raster {

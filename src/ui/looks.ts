@@ -1,15 +1,17 @@
-// 一张图能挑哪几种样子。样子是"怎么摆"，圈住的是"谁"，两件事分开。
+// 一张图能挑哪几种样子。样子是"怎么摆、配什么底"，圈住的是"谁"，两件事分开。
 import type { Person } from '../core/find.ts';
 import { circledFace, WHOLE_PICTURE, wholeBody, type Circle, type Head, type Subject } from '../core/subject.ts';
 
-export type LookId = 'light' | 'dark' | 'body' | 'whole';
-
-/** 三种摆法。浅色底和深色底摆得一样，拖动过的位置也共用。 */
+/** 三种摆法：看头（没有人就看最显眼的地方），露全身，整张放进去。 */
 export type Shape = 'subject' | 'body' | 'whole';
 
-export const SHAPE_OF: Readonly<Record<LookId, Shape>> = { light: 'subject', dark: 'subject', body: 'body', whole: 'whole' };
+/** 一种样子。浅底配黑字，深底配白字，摆得一样，拖动过的位置也共用。 */
+export interface Look {
+  readonly shape: Shape;
+  readonly dark: boolean;
+}
 
-export const LOOK_NAME: Readonly<Record<LookId, string>> = { light: '浅色底', dark: '深色底', body: '露全身', whole: '整张放进去' };
+export const keyOf = ({ shape, dark }: Look) => `${shape}-${dark ? 'dark' : 'light'}`;
 
 /** 原图上的圈。 */
 export interface Ring {
@@ -56,18 +58,22 @@ function hasBody(mark: Mark): boolean {
   return subject.kind === 'figure' || roomFor(head.chin - head.top, head.chin);
 }
 
-export function looksFor(mark: Mark | undefined): readonly LookId[] {
-  return mark && hasBody(mark) ? ['light', 'dark', 'body', 'whole'] : ['light', 'dark', 'whole'];
-}
+export const shapesFor = (mark: Mark | undefined): readonly Shape[] => (mark && hasBody(mark) ? ['subject', 'body', 'whole'] : ['subject', 'whole']);
 
-/** 用户没挑的时候用哪一种。人太小，摆头会糊，就露全身。best 是该配浅色底还是深色底。 */
-export const usualLook = (mark: Mark | undefined, best: 'light' | 'dark'): LookId => (mark && 'subject' in mark && mark.subject.kind === 'figure' ? 'body' : best);
+/** 所有能挑的，浅底的一排在前，深底的一排在后。 */
+export const looksFor = (mark: Mark | undefined): readonly Look[] => [false, true].flatMap((dark) => shapesFor(mark).map((shape) => ({ shape, dark })));
 
-/** 名字下面的小字。usual 是自动选中的那一种。 */
-export function noteFor(look: LookId, usual: LookId): string {
-  const chosen = look === usual ? '自动选的' : '';
-  if (look === 'dark') return chosen ? `${chosen}，配白字` : '配白字';
-  return look === 'whole' ? '有字的图用这个' : chosen;
+/** 用户没挑的时候怎么摆。人太小，摆头会糊，就露全身。 */
+export const usualShape = (mark: Mark | undefined): Shape => (mark && 'subject' in mark && mark.subject.kind === 'figure' ? 'body' : 'subject');
+
+/** 选项上写什么。cutout 是没有底的图，摆的是整个图案。 */
+export function nameOf(shape: Shape, mark: Mark | undefined, cutout: boolean): string {
+  if (shape === 'whole') return '整张';
+  if (shape === 'body') return '全身';
+  if (mark && ('subject' in mark ? mark.head : mark.face)) return '头像';
+  if (mark && !('subject' in mark)) return '圈住的';
+  if (cutout) return '图案';
+  return mark?.subject.kind === 'thing' ? '圈住的' : '局部';
 }
 
 const aroundHead = ({ x, top, chin }: Head): Circle => ({ x, y: (top + chin) / 2, radius: (chin - top) / 2 });

@@ -1,4 +1,4 @@
-// 后台线程：把模型准备好，等一张图，认完交回去。一个线程只认一张，认完就关掉，占的几百兆内存才会还回去。
+// 后台线程：把模型准备好，来一张图认一张，认完交回去。
 import * as ort from 'onnxruntime-web/wasm';
 import { readCascade } from '../core/cascade.ts';
 import { findSubject, type Finders } from '../core/find.ts';

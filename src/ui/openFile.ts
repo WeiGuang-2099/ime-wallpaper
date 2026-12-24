@@ -1,47 +1,67 @@
-// 把图拿进来：拖、选文件、Ctrl+V。图只在这台电脑上读，不传到任何地方。
+// 把图拿进来：拖、选文件、Ctrl+V，一张几张都行。图只在这台电脑上读，不传到任何地方。
 import { get } from './dom.ts';
+import { pictureOf, type Picture } from './picture.ts';
 import { FOLDER, GONE, NO_FILE, NOTHING_COPIED, troubleWith, type Trouble } from './trouble.ts';
 
 export interface Incoming {
-  picture(file: File, name: string): void;
+  /** adding 是原来的留着，再加几张。 */
+  pictures(list: readonly Picture[], adding: boolean): void;
   trouble(trouble: Trouble): void;
-  /** 有东西正拖在页面上方。 */
-  hover(on: boolean): void;
+  /** 正拖在页面上方的有几个文件。拖走了、放下了就是 0。 */
+  hover(count: number): void;
 }
 
-export function listenForPictures({ picture, trouble, hover }: Incoming): void {
+/** 几个文件里只要图片。一张图片也没有，就拿第一个，好说清它为什么不行。认不出是什么的也拿，多半是手机照片。 */
+const onlyPictures = (files: readonly File[]) => {
+  const pictures = files.filter(({ type }) => !type || type.startsWith('image/'));
+  return pictures.length ? pictures : files.slice(0, 1);
+};
+
+/** 拖过来的里面有哪些文件。从网页上拖的图还带着网址和文字，不算。 */
+const filesIn = ({ dataTransfer }: DragEvent) => [...(dataTransfer?.items ?? [])].filter(({ kind }) => kind === 'file');
+
+export function listenForPictures({ pictures, trouble, hover }: Incoming): void {
   const input = get<HTMLInputElement>('#file-input');
-  for (const button of ['#choose', '#change']) get(button).addEventListener('click', () => input.click());
+  let adding = false;
+  const choose = (button: string, several: boolean, more: boolean) =>
+    get(button).addEventListener('click', () => {
+      [input.multiple, adding] = [several, more];
+      input.click();
+    });
+  choose('#choose', true, false);
+  choose('#change', false, false);
+  choose('#many', true, true);
+  choose('#add', true, true);
   input.addEventListener('change', () => {
-    const [file] = input.files ?? [];
-    if (file) picture(file, file.name);
+    const files = [...(input.files ?? [])];
     input.value = ''; // 下次选同一个文件也算数
+    if (files.length) pictures(files.map((file) => pictureOf(file)), adding);
   });
 
   addEventListener('dragstart', (e) => e.preventDefault()); // 页面里的字和链接不用拖
   let away = 0;
   addEventListener('dragover', (e) => {
     e.preventDefault(); // 不然浏览器会自己打开这张图，把页面换掉
-    hover(true);
+    hover(Math.max(1, filesIn(e).length));
     // 停在上面不动，浏览器也会一直报。不报了，就是拖走了，或者按 Esc 不拖了
     clearTimeout(away);
-    away = window.setTimeout(hover, 600, false);
+    away = window.setTimeout(hover, 600, 0);
   });
   addEventListener('drop', (e) => {
     e.preventDefault();
     clearTimeout(away);
-    hover(false);
-    const items = [...(e.dataTransfer?.items ?? [])];
-    const files = [...(e.dataTransfer?.files ?? [])];
-    const file = files.find(({ type }) => type.startsWith('image/')) ?? files[0]; // 一次只做一张
-    if (items.some((item) => item.kind === 'file' && item.webkitGetAsEntry()?.isDirectory)) trouble(FOLDER);
-    else if (file) picture(file, file.name);
-    else trouble(NO_FILE);
+    hover(0);
+    const items = filesIn(e);
+    const files = items.filter((item) => !item.webkitGetAsEntry()?.isDirectory);
+    const list = onlyPictures(files.flatMap((item) => item.getAsFile() ?? []));
+    if (list.length) pictures(list.map((file) => pictureOf(file)), false);
+    if (files.length < items.length) trouble(FOLDER);
+    else if (!list.length) trouble(NO_FILE);
   });
   addEventListener('paste', (e) => {
-    const [file] = e.clipboardData?.files ?? [];
+    const list = onlyPictures([...(e.clipboardData?.files ?? [])]);
     // 从网页或截图工具里复制来的，名字都是 image.png，不如说清是粘贴的
-    if (file) picture(file, file.name === 'image.png' ? '粘贴的图片' : file.name);
+    if (list.length) pictures(list.map((file) => pictureOf(file, file.name === 'image.png' ? '粘贴的图片' : file.name)), false);
     else trouble(NOTHING_COPIED);
   });
 }

@@ -11,8 +11,14 @@ export interface Reading {
 /** 看不清的是第几个，从 0 数。 */
 export const unclearWords = ({ words }: ListCheck): number[] => words.flatMap((v, i) => (v < WORD_LIMIT ? [i] : []));
 
+export interface Clarity {
+  readonly text: string;
+  /** 有看不清的。 */
+  readonly bad: boolean;
+}
+
 /** nudged 是用户自己拖动过。 */
-export function sayClarity({ shown, typing }: Reading, nudged: boolean): { readonly text: string; readonly bad: boolean } {
+export function sayClarity({ shown, typing }: Reading, nudged: boolean): Clarity {
   const bad = unclearWords(shown);
   const words = nudged ? '把图往右拖一点，或者缩小一点。' : '换一种底色，或者把图往右拖一点。';
   const buttons = nudged ? '把图往左拖一点，或者换一种底色。' : '换一种底色试试。';

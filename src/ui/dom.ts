@@ -1,4 +1,5 @@
 // 页面上的小工具。
+import type { RGB } from '../core/colour.ts';
 import type { Raster } from '../core/resample.ts';
 
 /** 找页面里一定有的元素，没有就是网页写错了。 */
@@ -14,6 +15,9 @@ export function make(html: string): HTMLElement {
   holder.innerHTML = html;
   return holder.content.firstElementChild as HTMLElement;
 }
+
+/** 写成 CSS 的颜色。 */
+export const rgb = (colour: RGB) => `rgb(${colour.join()})`;
 
 export function pen(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');

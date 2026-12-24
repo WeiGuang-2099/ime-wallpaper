@@ -1,4 +1,4 @@
-// 右边的原图。在图上按住往外拉就圈出一个圆；圆能拖，拖圈边改大小，拖上面的小圆点转正。
+// 页面上的原图。在图上按住往外拉就圈出一个圆；圆能拖，拖圈边改大小，拖上面的小圆点转正。
 // 认到的别的人画虚线圈，点一下就换。
 import { clamp } from '../core/numbers.ts';
 import type { Raster } from '../core/resample.ts';
@@ -27,9 +27,8 @@ export interface Photo {
 /** 圈至少这么大，CSS 像素。再小就是手抖点了一下。 */
 const LEAST = 7;
 
-/** frame 是放图的那块地方，图照它的大小缩放。 */
-export function createPhoto(frame: HTMLElement, { change, settled, tapped }: PhotoChanges): Photo {
-  const element = get('.photo', frame);
+/** element 里有一张画布和一个圈。它多大、放哪儿，页面来定。 */
+export function createPhoto(element: HTMLElement, { change, settled, tapped }: PhotoChanges): Photo {
   const canvas = get<HTMLCanvasElement>('canvas', element);
   const circle = get('.ring', element);
   let ring: Ring | undefined;
@@ -155,11 +154,10 @@ export function createPhoto(frame: HTMLElement, { change, settled, tapped }: Pho
   return {
     show(picture) {
       aspect = picture.width / picture.height;
-      const k = Math.min(1, 1600 / Math.max(picture.width, picture.height));
+      const k = Math.min(1, 2600 / Math.max(picture.width, picture.height));
       canvas.width = Math.max(1, Math.round(picture.width * k));
       canvas.height = Math.max(1, Math.round(picture.height * k));
       pen(canvas).drawImage(putPixels(picture), 0, 0, canvas.width, canvas.height);
-      frame.style.setProperty('--aspect', String(aspect));
     },
     ring(to, people) {
       ring = to;
