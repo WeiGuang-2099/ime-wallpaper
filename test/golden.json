@@ -1,0 +1,398 @@
+{
+ "人物，浅色底": {
+  "placement": [
+   2.1875,
+   2361.918354,
+   1066.5,
+   2186.918354,
+   2536.918354,
+   2361.918354
+  ],
+  "base": [
+   248,
+   246,
+   252
+  ],
+  "whiteText": false,
+  "blocks": [
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fd f1f0fa dde0f3 b2bee2 8c9fd1 b5c0e2",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f4f3fb f0effa d9ddf2 bac4e6 91a3d4 768dc7 adb9de",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f6fc f2f1f9 d3d7eb c3c9e7 a4afd8 92a0cf 8191c6 7284bd adb6d9",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f5f3fb e6e5f2 b1b5d4 b6b9d8 9b99b0 898baa 8c93c0 7f87b7 b5b8d6",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f5f2fa e0deec b0adca b7b2c7 e8cec8 b3a0a6 9b98bc 908db3 bebbd4",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f6f4fa ebe6f0 c4bbcf b2a7c2 807196 6c5c85 a295b2 a093ae c7bed1",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f5f2f9 ded6e2 afa3bf 807197 6a5983 7f6c8e af97a9 d0c1ce",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f3f0f8 ddd7e5 9588a8 6c5b85 574572 a28495 d7c3cb",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f5fc e1dce8 a59ab5 604e7a 664e72 dcc5ca"
+  ],
+  "middle": "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fc f7f5fb f6f4fb f5f3fa f4f1f9 f2f0f8 f0edf6 e9e6f1 dfdcea d2cfe1 c5c2d8 b7b4ce aba8c6 a5a2c3 aba8c8 b7b4d1 c2bed9 c5c2db 989096 f9e3dc f9e3db f9e0d8 f6d8ca f3cfbd f3cebc f5d5c6 e6cec3 72686e b1aecd aba7c8 9a97bc 8e8bb2 8c89b0 8c89b0 8d8ab1 8f8cb2 9391b6 9c9abc aaa7c6 bbb8d2 ccc9de d9d6e6",
+  "clear": [
+   0,
+   6.70447,
+   0,
+   6.29509,
+   0.25,
+   3.85421
+  ]
+ },
+ "人物，深色底": {
+  "placement": [
+   2.13867493,
+   2403.556792,
+   1066.5,
+   2232.462798,
+   2574.650787,
+   2403.556792
+  ],
+  "base": [
+   53,
+   47,
+   69
+  ],
+  "whiteText": true,
+  "blocks": [
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f46 352e46 352f47 36314a 383654 414974 4a5a8f 4c5e96",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f46 36314b 383653 393959 3d4269 4b5b92 5268a4 5268a4",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f46 39344e 3f3e5f 43466b 404266 444971 566397 6070a9 6070a9",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 39334b 43405d 4e4e71 4e4e72 413d59 45415e 636794 6f76a6 6f76a6",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 3c364e 4c4662 595475 55506f 564858 5f4f5d 6c688a 7f7ba2 7f7ca2",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 3a344a 4a425a 5b516c 544967 372c4c 372b4e 6a5d7e 8e809d 8e819d",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 363046 3d364d 4b4058 403454 372c4c 372b4e 46355e 9a8397 9d8699",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f46 383048 372e4a 362c4b 372b4e 3a2955 785e79 ac8b94",
+   "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f46 352e46 352e46 352e47 362c4a 392954 432e5b b0878b"
+  ],
+  "middle": "352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 352f45 363147 393349 3b364d 3f3951 433d56 47415b 4a445f 4d4864 504b69 544f6d 575271 5a5575 5c5778 5e597a 5d597a 5b5676 555070 4f4a68 31293a 61525d 695962 6b5a63 6c5b64 6e5d65 726068 79666c 846e72 2f2534 666184 6f6b8f 787499 7d7aa0 7f7ba1 7f7ba2 7f7ba2 7f7ba2 7f7ba2 7f7ba2 7f7ba2 7f7ba2 7f7ba2",
+  "clear": [
+   0,
+   6.0312,
+   0,
+   3.95689,
+   0,
+   4.79992
+  ]
+ },
+ "人物，转了 15 度，放大了一点": {
+  "placement": [
+   2.625,
+   1844.451718,
+   1066.5,
+   1634.451718,
+   2054.451718,
+   1844.451718
+  ],
+  "base": [
+   248,
+   246,
+   252
+  ],
+  "whiteText": false,
+  "blocks": [
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f9f6fc f7f5fc ececf8 d2d7ee a7b4dc 91a2d1 a6b3d9 dbddee e9e8f4 eae8f4",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f3f2fa e4e5f4 cad0eb a6b3dc 8c9ccf 7589c2 7e8ec2 adb5d7 dedeee ebe9f4 ebe9f4",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f3f2fa cfd3e8 bac1e1 b3bbde a5add6 939dcb 828cbe 7c86b8 afb2d2 e1dfed edeaf3 ede9f3",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fb e5e4f1 b0b5d4 b0b4d5 aba8ba a69eac 9091b1 8e91bb 8587b2 a7a6c6 e4e0ec efeaf3 efeaf3",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f6f4fb e0deec adadcb b2b0cc d0c0bf f4dacf 9f91a2 9a95b7 928bae 9e96b5 e2dce8 f1ebf2 f1ebf2",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fb ece9f2 bfbad0 c1bad1 ada2bd 89799c 6c5b84 807094 a090ab a392ab d4c9d6 f2ebf2 f3ebf2",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f6f3fa e0d9e5 d4c9d8 aa9db8 86779b 6c5a84 4e3b6a 6e587d af95a6 c3acb9 f3eaef f4ecf1",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f6f3f9 ede6ee baafc6 897a9d 6c5a84 4e3b6a 3c285a 6a5175 bf9ca3 eadade f6edf1",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f9f6fc ece6f0 b8aec5 7b6c91 4f3c6b 3c285a 3c285a 644a6e d7b8ba f7ecef"
+  ],
+  "middle": "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fb f6f4fb f5f3fa f4f2f9 f1eff7 e9e7f2 dcdbea d0cfe2 c4c3da b8b8d2 acacca a2a2c4 9e9ec2 a6a5c7 b2b1d0 bcbbd6 c0bed9 91888e 91888e fae2d9 fae2d9 8a889c fae1d8 f9e1d8 f9ded3 f7d9cb f5d3c3 f5d4c5 64595f b1acc9 afaac8 aaa4c4 9e99bb 948eb2 918baf 928baf 928bae 928bae 938cae 948cae 948cae 948cae 9990b1 a9a1bd c1b9ce d9d3e1 e7e1eb ede7f0 f0ebf2 f1ebf2 f1ebf2 f1ebf2 f1ebf2 f1ebf2 f1ebf2 f1ebf2 f1ebf2 f1ebf2",
+  "clear": [
+   0,
+   6.11621,
+   0,
+   6.45054,
+   0.45,
+   3.85603
+  ]
+ },
+ "大特写": {
+  "placement": [
+   0.3833333333,
+   2361.918354,
+   1066.5,
+   2208.58502,
+   2515.251687,
+   2361.918354
+  ],
+  "base": [
+   247,
+   246,
+   251
+  ],
+  "whiteText": false,
+  "blocks": [
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fc f7f6fc f6f6fc f6f6fb f7f6fb f7f6fb",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f6f6fc f5f5fc f3f3fa f3f3fa f5f5fc f5f5fc",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f6f6fb f5f5fb f4f5fc f1f2fb edeff9 eef0f9 f4f5fc f4f5fc",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f6f6fb f4f4fb f2f3fa eeeff8 cbc7cf cbccd6 e5e8f2 f0f0f8 efeff7",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f5f5fb f2f2f9 eeeff8 dfe0ea d9c8c8 b4aeb9 d7dae7 ececf4 eae9f1",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f6f5fa f1f1f9 ebedf6 e1e5f4 abbde1 9bb0d8 c5cee6 e3e7f5 e0e6f4",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f5f4fa f0f0f8 eaecf8 d4dcf0 bccae6 c7d1e8 e4e9f6 e3e7f6",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f6f5fb f4f4fb ebedf8 dee3f2 e0e4f2 eef0f9 edeff8",
+   "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fc f6f5fb f3f3fa f3f3fa f5f4fa f5f4fa"
+  ],
+  "middle": "f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f7f6fb f6f5fb f6f5fb f5f4fa f4f4fa f3f3fa f3f3fa f2f2f9 f1f1f9 f0f1f9 eff0f8 eeeff8 edeef7 ecedf7 ecedf6 ecedf6 e8e9f4 e1e4f1 9e969c f7dfd6 f7ded3 f5d6c8 f3cfbd f2cebb f4d4c5 756a6f ced5e7 cfd4e6 cfd1e1 d2d4e1 dcdde9 e7e7f1 ededf5 edecf4 edecf3 ecebf2 ecebf2 ebeaf1 ebe9f1 eae9f0 e9e8f0",
+  "clear": [
+   0,
+   7.86276,
+   0,
+   13.8209,
+   0.35,
+   3.66876
+  ]
+ },
+ "两个人": {
+  "placement": [
+   1.764705882,
+   2245.623175,
+   1066.5,
+   2122.093764,
+   2679.740822,
+   2245.623175
+  ],
+  "base": [
+   251,
+   246,
+   246
+  ],
+  "whiteText": false,
+  "blocks": [
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fcf6f6 fcf6f6 fbf5f4 fbf3f0 fbf0ec fbeee9 fbeee8",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fcf5f5 fdf4f2 fcf0eb fceae1 fbe5d8 fae2d3 fae1d2",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf5f4 faf1ef fcf0ec fcede7 fae7de f9e2d6 f7dccd f6d9c7 f6d8c6",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf5f5 f7eeec f1e1db f0ded7 dac7c1 d4bfb8 ebd6cc e9d2c7 ead3c9 e9d3c9",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 faf5f5 f2ebeb e6dcdd e5dbdc bdb6c2 aca7b4 dcb9a7 dbb19a dcd0d2 dbd0d1",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 faf5f6 f1edf0 e0dde5 cdcfe0 7895cb 607ebc be5b65 b94750 cbbac7 cdcdda",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 f8f3f5 e8e8ef b9c5e1 8fa5d2 957c9f c35d66 bb4c55 bc7684 c1c7de",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 faf5f6 f5f1f4 ece8ef e5ced5 e0adb2 d59096 cf919a cdbfd0",
+   "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fcf6f6 fbf5f5 f8eff1 f4e3e4 eed3d5 eaced2 e9dee5"
+  ],
+  "middle": "fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 fbf6f6 faf5f5 f9f3f3 f7f1f1 f5eeef f2ebec f0e8e9 ede5e5 eae1e2 e7dedf e4dbdc e2d8d9 e0d6d8 e1d6d8 e4d9db e8dedf ebe1e3 ece2e3 c8bdbe f6d6c6 f4d2c0 f4d0be f4d0be ffe4cf e0d5d7 e3d9db e4d9db d2af77 f6d2c5 ffe6cd f3cfbc eecbb9 f3cfbc c9a159 dccfd0 dcd1d3 dcd1d3 dcd1d3 dbd0d2 dbd0d2 dbd0d2 dbd0d2 dbd0d2 dbd0d2",
+  "clear": [
+   0,
+   14.6256,
+   0,
+   13.9341,
+   0.45,
+   2.2766
+  ]
+ },
+ "很花的背景": {
+  "placement": [
+   1.714285714,
+   2361.918354,
+   1066.5,
+   2241.918354,
+   2481.918354,
+   2361.918354
+  ],
+  "base": [
+   250,
+   246,
+   242
+  ],
+  "whiteText": false,
+  "blocks": [
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 fbf7ee fbf8eb fbf8ea faf7ea f8f5e9 f3f1e3 efeddf f0eedd",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 fbf7ee fbf8ea f9f7e6 f4f2de e7e6d0 dadac3 d2d2bc d9d8b9",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 f9f6eb f7f5e1 f3f2d9 e9e9cb d4d6b5 c3c5a5 b7ba9b bfc197",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 f1eee7 dfdeca d5d6b9 ccceb0 bbbb9f b1b392 aeb190 acaf8e abae8d",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 eae7de d2d2ba c8c9ab bec0a3 c6beba a7a695 a7ab8b aaad8b a7aa8b",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 f0ede5 d8d8c3 cbcdb0 b6bfb3 8ca7cc 7f9abc a8ab8b a6a98b aaae8a",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 f9f5f0 f1efe2 e9e8d2 d3dbd6 bccbd5 a1b6cc aab5ad b1b598 b3b694",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 fbf7ee faf8ea f8f6e7 eff0e4 dbe1df d0d6d1 d1d2bf d8d7b9",
+   "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 fbf7ee fbf8eb fbf8ea faf7eb f6f4eb f1f0e7 efede0 f0eedd"
+  ],
+  "middle": "faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f2 faf6f1 f3f0ee ebe8e9 f8f5de f8f5d4 c4c4d0 f7f5bf f8f6b6 a8abbf adb0ba faf9a6 999db8 9599b6 fdfc9c a9acad 888db2 fefd94 fefd93 8287b0 fefd96 f9e3cb f9e2cb f8ddc6 f7dac4 f7dac4 746764 fdfd7a fefe78 565d9b fefd7a fdfd7a 565e9b 51599c fdfd7a 565d9b 565e9b fdfd7a bfc286 565e9b fdfd7a fdfd7a 565e9b",
+  "clear": [
+   0,
+   5.89228,
+   0,
+   3.38113,
+   0.55,
+   3.44149
+  ]
+ },
+ "细条纹，当风景": {
+  "placement": [
+   0.64,
+   2414.4,
+   1091.5,
+   2400,
+   2700,
+   2361.918354
+  ],
+  "base": [
+   249,
+   247,
+   241
+  ],
+  "whiteText": false,
+  "blocks": [
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 faf6f0 f9f6ef f6f4ed f2f2ea eff0e7",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f8f6f0 f7f3eb eeede3 dee3d5 d1dbc9 ced9c7",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f7f5ee f3f0e7 ece9dd d7dbc8 b7c7ad a2bb9c 9fb999",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f7f6ef eceee4 d9dfcf c7d1bb bfcbb2 afc0a3 98b390 8aaa84 88a983",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f4f4ec dde3d5 b9cab1 9cb695 ae977b bc7963 86a881 81a47c 82a57d",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f7f6ef eceee4 d9dfcf c7d1bb bfcbb2 afc0a3 98b390 8aaa84 88a983",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f7f5ee f3f0e7 ece9dd d7dbc8 b7c7ad a2bb9c 9fb999",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f8f6f0 f7f3eb eeede3 dee3d5 d1dbc9 ced9c7",
+   "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 faf6f0 f9f6ef f6f4ed f2f2ea eff0e7"
+  ],
+  "middle": "f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f9f7f1 f8f6f0 f5f5ee f2f2ea eeefe6 e8ebe0 e2e7da dae1d2 d3dccb cad6c2 c3d0ba bbcab2 b2c4aa abc0a3 a3ba9b 9db695 98b391 97b290 99b490 99b491 95b793 de584e dd564c dd554a dc5349 db5147 db5046 8ead87 8aaa83 88a981 83a57d 82a57d 82a57d 81a47c 83a67e 81a47c 83a67d 81a47c 82a57d 82a57c 81a47c",
+  "clear": [
+   0,
+   9.08674,
+   0,
+   7.53466,
+   0,
+   5.27997
+  ]
+ },
+ "四边一种颜色的东西": {
+  "placement": [
+   1.928571429,
+   2361.918354,
+   1091.5,
+   2014.775497,
+   2709.061211,
+   2361.918354
+  ],
+  "base": [
+   248,
+   246,
+   252
+  ],
+  "whiteText": false,
+  "blocks": [
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f9f6fb f9f4f9 f7f0f1 f3e9e5 f1e3db eedfd4 edddd1",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fb f8f4f8 f8f1f2 f6ebe6 f1dfd2 ead2bb e6caae e2c3a2 dfbe9b",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fb f7f3f6 f4e9e4 ecd2ba e8c8a8 e4c19c ddb78c ddb589 dab082 d7ac7b",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f4f8 f7efef ead2bb dfbe9d a19faf 7886b0 717ba1 b39d8f d9af7f d6aa78",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fb f7f3f6 f6edea e5c8aa b8a9a6 7086be 627bb7 4d69ab 5e72a6 d9af7f d6aa78",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f4f8 f7efef ead2bb debe9d a09eaf 7885b0 707ba1 b29d8f d9af7f d6aa78",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fb f7f3f6 f4eae5 edd6c1 eacdb1 e5c5a3 dfba92 deb78c dab284 d7ad7d",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fb f8f4f8 f8f2f3 f6ece7 f1e0d3 ead3bc e6cbaf e2c3a3 dfbf9c",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f9f6fb f9f4f9 f7f0f1 f3e9e5 f1e3db eedfd4 edddd1"
+  ],
+  "middle": "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fb f8f5fa f8f4f9 f8f4f7 f7f3f6 f7f2f4 f7f1f2 f7f0f0 f7efee f6ece8 f2e4da edd9c7 e7ccb1 e1c19e dfba93 e0ba91 e3be96 e4c19b 7187bf 7187bf 7187bf 7087be 7086be 7086be 7086be 7086be 6b82bc 5872b1 4e6aab 4d69ab 4d69ab 4d69ab 4e69ab 4e69ab 4e6aab 4e6aab 4f6aab 4a68ac dbb284 dab082 d9ae7e d7ac7b d6aa79 d6aa78 d6aa78 d6aa78 d6aa78",
+  "clear": [
+   0,
+   5.77445,
+   0,
+   3.93263,
+   1,
+   3.92424
+  ]
+ },
+ "浅色底上抠出来的东西": {
+  "placement": [
+   1.245283019,
+   2494.811321,
+   1091.5,
+   2280,
+   2709.622642,
+   2245.623175
+  ],
+  "base": [
+   240,
+   236,
+   230
+  ],
+  "whiteText": false,
+  "blocks": [
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 ebe8e5 efebe6 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 d6d8de a5b0cf c5cad9 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 ebe8e5 efebe6 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6",
+   "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6"
+  ],
+  "middle": "f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 e2e1e2 cccfdb bcc2d6 acb6d2 9ca9cc 8c9cc7 7c8fc3 8394c5 93a1c9 a3aece b3bcd4 c3c8d9 d3d5dd f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6 f0ece6",
+  "clear": [
+   0,
+   17.8459,
+   0,
+   7.17529,
+   0,
+   10.5038
+  ]
+ },
+ "透明图，人物偏白": {
+  "placement": [
+   1.333333333,
+   2361.918354,
+   1066.5,
+   2241.918354,
+   2481.918354,
+   2361.918354
+  ],
+  "base": [
+   214,
+   225,
+   240
+  ],
+  "whiteText": false,
+  "blocks": [
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 dae3f0 d7e1f0 d6e1f0 d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d4dfee f8eeeb e3e6ed d6e1f0 d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 dae2ee f1f3f6 e9ecf2 d5e0ef d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 cfdaea ccd7e6 ccd7e7 d4dfee d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0",
+   "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0"
+  ],
+  "middle": "d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d4dfee bdc8da ffebe1 ffece2 ffece2 ffece2 ffece2 fcfafb c8d3e4 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0 d6e1f0",
+  "clear": [
+   0,
+   13.3486,
+   0,
+   15.8876,
+   0,
+   12.5308
+  ]
+ },
+ "整张放进去": {
+  "placement": [
+   0.7465335664,
+   1904.451718,
+   1091.5,
+   1702.887656,
+   2106.015781,
+   1904.451718
+  ],
+  "base": [
+   248,
+   246,
+   252
+  ],
+  "whiteText": false,
+  "blocks": [
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f5fd f8f5fd f5f3fb f5f4fb f7f5fc f6f4fc f6f4fc f6f4fb f6f4fb",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f5f4fb f4f1fb f0eefa e3e4f5 ebebf8 f3f1fb f2f0fa f1effa f0effa f0effa",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fc f2f0fa eae9f7 e8e7f7 e1e2f5 cad0eb dddef2 edebf9 ebe9f8 e9e8f7 e8e7f7 e8e7f7",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f4f2fa eceaf6 e4e2f2 e1dff2 c1c0d7 a1a7ce dddbef ede9f7 ebe7f6 e9e6f6 e8e5f5 e8e5f5",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f5fc f4f1f9 efeaf4 eae3ef e3dae9 998aa8 9b8ba8 e2dae9 ede6f3 eee7f3 efe8f4 efe7f3 eee7f3",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f6f2f9 f2ebf3 ece2ec e3d9e7 ab9fbb 97839f dcd2e1 eae3f0 ece3ef efe6f0 f0e6f0 f0e5f0",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fb f1eef6 e8e3ee e6dfed ddd6e6 c4bace dad2e1 ebe5f1 e9e2ef e8e0ed e7dfec e6dfec",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fc f5f2f9 f3eff8 eee9f4 e0dae7 eae5ef f2eef7 f0ecf6 efebf5 efebf4 efeaf4",
+   "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f5fd f7f4fc f4f1f9 f5f2f9 f6f4fb f6f4fa f6f3fa f6f3fa f6f3fa"
+  ],
+  "middle": "f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f8f6fc f7f5fb f7f4fb f6f3fa f5f2f9 f4f1f8 f3eff7 f2eef6 f1ecf5 efeaf4 eee9f3 ede7f2 ece5f1 ebe4f0 eae3ef e9e1ee e8e1ee e9e1ee e8e0ee e1d8e7 d8cdde d4c7d9 988aac 8a7aa0 71608a 584573 a595ad a998b1 ae9eb6 b6a8be d2c8da dbd3e2 e8e0ee f0e9f5 efe8f4 eee7f3 ede6f3 ede6f2 ede6f2 ede6f3 eee7f3 eee7f4 efe8f4 efe8f4 efe8f4 efe8f4 efe8f4 efe8f4 efe7f4 efe7f3 efe7f3 eee7f3 eee7f3 eee7f3 eee7f3 eee7f3 eee7f3",
+  "clear": [
+   0.00666667,
+   4.38141,
+   0,
+   16.2947,
+   0.4,
+   2.95785
+  ]
+ }
+}

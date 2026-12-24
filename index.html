@@ -5,9 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>输入法壁纸</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <p>界面还在设计，选定之后再写。</p>
+    <h1 class="unseen">输入法壁纸</h1>
+    <main data-phase="empty">
+      <div class="work">
+        <div class="top">
+          <div class="set">
+            <span>你的输入法：</span>
+            <label>高度<select id="tier">
+              <option value="small">小</option>
+              <option value="medium">中</option>
+              <option value="large">大</option>
+              <option value="xlarge">特大</option>
+            </select></label>
+            <label>字号<select id="font-size">
+              <option>14</option>
+              <option>16</option>
+              <option>18</option>
+              <option>20</option>
+            </select></label>
+            <label>每页<select id="per-page">
+              <option value="3">3 个</option>
+              <option value="4">4 个</option>
+              <option value="5">5 个</option>
+              <option value="6">6 个</option>
+              <option value="7">7 个</option>
+              <option value="8">8 个</option>
+              <option value="9">9 个</option>
+            </select></label>
+          </div>
+          <div class="words" role="group" aria-label="换个词看看"><span>试打</span></div>
+        </div>
+
+        <div class="looks" role="radiogroup" aria-label="样子，按数字键也能换"></div>
+
+        <section class="others" aria-label="打别的字时的样子">
+          <p class="cap">导出的是同一张图，打别的字时是这样：</p>
+          <div class="row" id="long"><div class="label">打整句</div><div class="cell"></div></div>
+          <div class="row" id="short"><div class="label">候选少的时候</div><div class="cell two"></div></div>
+        </section>
+
+        <section class="done" aria-label="怎么用上" tabindex="-1">
+          <p>已经导出：<b id="file"></b>，一般在“下载”文件夹里。</p>
+          <ol>
+            <li>先把它挪到一个不会删的文件夹。系统只记图片放在哪儿，图没了，背景也就没了。</li>
+            <li>打开系统的“文本输入”设置。<a class="button" href="ms-settings:personalization-textinput">打开设置</a></li>
+            <li>点“编辑自定义主题”。以前没设过的，点“添加自定义主题”，动手前先截个图，记下现在用的是哪个主题。</li>
+            <li>
+              在“候选窗口(简体中文)”下面，照着这样选：
+              <table>
+                <tr><td>背景图片</td><td>刚才那张图</td></tr>
+                <tr><td>选择契合度</td><td>填充</td></tr>
+                <tr><td>图像亮度</td><td>不用动</td></tr>
+                <tr><td>建议文本颜色</td><td id="text-colour"></td></tr>
+              </table>
+            </li>
+            <li>保存，然后随便找个地方打几个字看看。</li>
+          </ol>
+          <p>没有变化的话，多半是开着“使用以前版本的微软拼音”，开着它主题不起作用。</p>
+          <p><button type="button" id="back">接着改</button></p>
+        </section>
+
+        <section class="about">
+          <p>手机壁纸、电脑壁纸、头像都行。JPG、PNG、WebP、AVIF 直接打开，动图取第一帧。</p>
+          <p>最上面三项照你输入法里的设置选，选到和你平时打字看到的一样大、一样多。每页几个最要紧，选错了，字会压在图上。</p>
+          <p>做好的图是一张 PNG，到系统设置里选上就能用。这个工具和微软没有关系。</p>
+        </section>
+      </div>
+
+      <aside aria-label="原图">
+        <div class="trouble" role="alert"></div>
+        <header>
+          <b id="name"></b>
+          <button type="button" id="change">换一张</button>
+        </header>
+        <div class="frame">
+          <div class="photo" role="group" aria-label="原图。按回车放一个圈，再用方向键挪">
+            <canvas></canvas>
+            <div class="ring" tabindex="0" role="group" aria-label="圈住的地方。方向键挪，加号减号改大小，方括号转，Delete 去掉" hidden><i class="dot"></i></div>
+          </div>
+          <div class="drop">
+            <b>把图拖到这里</b>
+            <button type="button" id="choose">选图片</button>
+            <span>也可以按 Ctrl+V 粘贴</span>
+          </div>
+        </div>
+        <div class="tell">
+          <p id="told" role="status"></p>
+          <div class="tools">
+            <button type="button" id="nobody">没有人物</button>
+            <button type="button" id="turn">转 90 度</button>
+            <button type="button" id="flip">左右翻转</button>
+            <label><input type="checkbox" id="not-face" />圈的不是脸</label>
+            <button type="button" class="plain" id="unmark">去掉圆圈</button>
+          </div>
+        </div>
+        <footer><button type="button" class="go" id="save">导出图片</button></footer>
+      </aside>
+    </main>
+    <input type="file" id="file-input" accept="image/*,.heic,.heif" hidden />
   </body>
 </html>
