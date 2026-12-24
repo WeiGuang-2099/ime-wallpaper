@@ -10,11 +10,11 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# 模型文件：不放进仓库，自己下载，见 README
+# 模型只放用到的这几个，别的不进仓库
 *.onnx
 *.ort
-lbpcascade*.xml
-models/
+!models/head.onnx
+!models/yunet.onnx
 
 # 临时截图和本机用的中间文件
 tmp/

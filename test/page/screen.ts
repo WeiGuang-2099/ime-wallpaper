@@ -1,6 +1,5 @@
 // 打包好的网页，加上测试里常用的动作。
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,8 +12,6 @@ import { browserPath, Page, type Point } from './browser.ts';
 import { encodePng } from './png.ts';
 
 export const noBrowser = !browserPath && '没找到浏览器';
-/** 模型不在仓库里，没有的话只测别的。 */
-export const noModels = !existsSync(new URL('../../models/head.onnx', import.meta.url)) && 'models 文件夹里没有模型';
 
 /** 网页怎么认头：不会认，只能自己圈；听测试指挥；用真的模型。 */
 export type Finds = 'by-hand' | 'pretend' | 'models';

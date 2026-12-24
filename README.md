@@ -12,28 +12,11 @@
 
 放进一张图，它会找到人物的头，缩小后摆在候选字右边的空位，四周淡成从图里取的底色，并检查每个字看不看得清。导出的 PNG 在系统设置里选上就能用。
 
-打包出来只有一个 HTML 文件，双击打开，不用联网，图片不会上传。个人项目，和微软没有关系。
+只有一个 HTML 文件，不用联网，图片不会上传。个人项目，和微软没有关系。
 
-## 打包
+## 下载
 
-需要 [Node.js](https://nodejs.org/) 24 以上。
-
-```bash
-npm install
-npm run build
-```
-
-得到 `dist/输入法壁纸.html`。
-
-自动找头要用三个模型文件。打包前下载好，按下面的名字放进 `models` 文件夹：
-
-| 文件名 | 下载 | 许可证 |
-| --- | --- | --- |
-| `head.onnx` | [anime_head_detection](https://huggingface.co/deepghs/anime_head_detection/blob/main/head_detect_v1.6_t_yv9/model.onnx) | AGPL-3.0 |
-| `yunet.onnx` | [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) | MIT |
-| `lbpcascade_animeface.xml` | [lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface/blob/master/lbpcascade_animeface.xml) | MIT |
-
-不放也能打包，只是头要自己圈。
+[ime-wallpaper.html](https://github.com/WeiGuang-2099/ime-wallpaper/releases/latest/download/ime-wallpaper.html)，14 MB。下载后双击，用 Edge 或 Chrome 打开就能用，不用装别的。
 
 ## 用法
 
@@ -43,6 +26,17 @@ npm run build
 4. 点“导出图片”，照页面上的步骤到系统设置里选上。
 
 头没找对，就在原图上从头的中间按住往外拉，重新圈。图上有大字，选“整张放进去”。
+
+## 自己打包
+
+需要 [Node.js](https://nodejs.org/) 24 以上。
+
+```bash
+npm install
+npm run build
+```
+
+得到 `dist/输入法壁纸.html`，和下载的那个一样。
 
 ## 开发
 
@@ -57,5 +51,7 @@ npm run build
 ## 许可证
 
 [AGPL-3.0](LICENSE)，Copyright (C) 2026 WeiGuang-2099
+
+`models` 里的三个文件是别人做的：[anime_head_detection](https://huggingface.co/deepghs/anime_head_detection)（AGPL-3.0）、[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)（MIT）和 [lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface)（MIT）。声明全文见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。
 
 例子里的画都已进入公有领域：维米尔《戴珍珠耳环的少女》、弗里德里希《雾海上的旅人》、葛饰北斋《神奈川冲浪里》。

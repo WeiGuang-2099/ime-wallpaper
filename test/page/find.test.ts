@@ -1,4 +1,4 @@
-// 自动认头，在真的浏览器里走一遍。模型不在仓库里，所以多数用假的回答；本机有模型时，再用真的跑一次。
+// 自动认头，在真的浏览器里走一遍。多数用假的回答，好指定认到什么；最后用真的模型跑一次。
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import { createRenderer } from '../../src/core/render.ts';
 import { bodyAround, type Head } from '../../src/core/subject.ts';
 import { picture, sky, withPerson } from '../pictures.ts';
 import { decodePng } from './png.ts';
-import { HEAD, near, noBrowser, noModels, PERSON, Screen } from './screen.ts';
+import { HEAD, near, noBrowser, PERSON, Screen } from './screen.ts';
 
 /** 头在"人.png"的哪儿。眼睛和宽都和圈一个圈算出来的不一样，这样才看得出是照哪个摆的。 */
 const FACE: Head = { x: 0.4, top: 0.24, eyes: 0.36, chin: 0.42, halfWidth: 0.13 };
@@ -225,7 +225,7 @@ describe('自动认头', { skip: noBrowser }, () => {
   });
 });
 
-describe('真的模型', { skip: noBrowser || noModels }, () => {
+describe('真的模型', { skip: noBrowser }, () => {
   let s: Screen;
   before(async () => {
     s = await Screen.start('models');
@@ -251,5 +251,12 @@ describe('真的模型', { skip: noBrowser || noModels }, () => {
     near(x, HEAD.x, 0.4 * HEAD.radius);
     near(y, HEAD.y, 0.4 * HEAD.radius);
     near(radius, HEAD.radius, 0.4 * HEAD.radius);
+  });
+
+  test('别人的声明和 AGPL 全文跟着网页走', async () => {
+    const notices = await s.page.read<string>(`document.querySelector('#notices').textContent`);
+    for (const part of ['anime_head_detection', 'Copyright (c) 2020 Shiqi Yu', 'Copyright (C) 2011 by nagadomi', 'Copyright (c) Microsoft Corporation', 'GNU AFFERO GENERAL PUBLIC LICENSE']) {
+      assert.ok(notices.includes(part), part);
+    }
   });
 });
