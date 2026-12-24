@@ -34,8 +34,29 @@ export function circledFace({ x, y, radius }: Circle, aspect: number): Subject {
   return { kind: 'head', heads: [{ x, top: y - radius, eyes: y + 0.24 * radius, chin: y + radius, halfWidth: radius / aspect }] };
 }
 
-/** "露全身"：从头往下，露出大半个身子。 */
-export function wholeBody({ x, top, chin }: Head): Subject {
+/** 从头往下，圈住大半个身子。 */
+export function bodyAround({ x, top, chin }: Head): Circle {
   const height = chin - top;
-  return { kind: 'marked', circle: { x, y: (top + chin) / 2 + 2.6 * height, radius: 3.2 * height } };
+  return { x, y: (top + chin) / 2 + 2.6 * height, radius: 3.2 * height };
 }
+
+/** "露全身"：从头往下，露出大半个身子。 */
+export function wholeBody(head: Head): Subject {
+  return { kind: 'marked', circle: bodyAround(head) };
+}
+
+/** 图左右翻转以后，主体在哪儿。 */
+export function mirrored(subject: Subject): Subject {
+  switch (subject.kind) {
+    case 'head': {
+      const [first, second] = subject.heads;
+      return { kind: 'head', heads: second ? [flip(first), flip(second)] : [flip(first)] };
+    }
+    case 'scene':
+      return subject.focus ? { kind: 'scene', focus: flip(subject.focus) } : subject;
+    default:
+      return { ...subject, circle: flip(subject.circle) };
+  }
+}
+
+export const flip = <T extends { readonly x: number }>(at: T): T => ({ ...at, x: 1 - at.x });

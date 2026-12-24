@@ -47,6 +47,28 @@ for (const [name, expected] of Object.entries(RESIZED)) {
   });
 }
 
+test('垫在灰底上缩放，和先贴到灰底上再缩放一样', () => {
+  const on = { width: 21, height: 19, left: 6, top: 9, grey: 114 };
+  const pasted = picture(on.width, on.height, (x, y) => {
+    const at = ((y - on.top) * small.width + x - on.left) * 4;
+    return x >= on.left && x < on.left + small.width && y >= on.top && y < on.top + small.height ? [...small.data.subarray(at, at + 3)] : [114, 114, 114];
+  });
+  const solid = { ...small, data: small.data.map((v, i) => (i % 4 === 3 ? 255 : v)) };
+  for (const filter of ['bilinear', 'lanczos'] as const) {
+    for (const [w, h] of [[9, 8], [30, 27], [21, 19]] as const) assert.equal(hex(resize(solid, w, h, filter, on).data), hex(resize(pasted, w, h, filter).data), `${filter} ${w}x${h}`);
+  }
+});
+
+test('不透明的图走快的那条路，颜色和慢的一样', () => {
+  const colours = ({ data }: { data: ArrayLike<number> }) => hex(Array.from(data).filter((_, i) => i % 4 !== 3));
+  const alpha = (v: number) => ({ ...small, data: small.data.map((old, i) => (i === 3 ? v : i % 4 === 3 ? 255 : old)) });
+  for (const [w, h] of [[3, 2], [12, 9]] as const) {
+    const fast = resize(alpha(255), w, h, 'lanczos');
+    assert.equal(colours(fast), colours(resize(alpha(254), w, h, 'lanczos')));
+    assert.ok(fast.data.every((v, i) => i % 4 !== 3 || v === 255));
+  }
+});
+
 test('大小不变时原样复制，不动原来的图', () => {
   const same = resize(small, 7, 5, 'lanczos');
   assert.deepEqual(same.data, small.data);

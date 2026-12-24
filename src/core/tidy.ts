@@ -1,6 +1,6 @@
-// 收拾刚读进来的图：找黑边，转 90 度，左右翻转。
+// 收拾刚读进来的图：找黑边，转 90 度，左右翻转，垫白底。
 import { percentile } from './numbers.ts';
-import { resizeBytes, type Raster } from './resample.ts';
+import { isOpaque, resizeBytes, type Raster } from './resample.ts';
 
 /** 图里的一块，像素：左、上、右、下。 */
 export type Box = readonly [left: number, top: number, right: number, bottom: number];
@@ -57,6 +57,18 @@ function rearranged({ data, width: W, height: H }: Raster, width: number, height
 export function turnRight(picture: Raster): Raster {
   const { width: W, height: H } = picture;
   return rearranged(picture, H, W, (x, y) => (H - 1 - x) * W + y);
+}
+
+/** 透明的地方垫上白的。不透明的图原样还回去。 */
+export function onWhite(picture: Raster): Raster {
+  const { data, width, height } = picture;
+  if (isOpaque(data)) return picture;
+  const solid = new Uint8ClampedArray(data.length).fill(255);
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3];
+    for (let c = 0; c < 3; c++) solid[i + c] = (data[i + c] * alpha + 255 * (255 - alpha)) / 255;
+  }
+  return { width, height, data: solid };
 }
 
 /** 左右翻转。 */

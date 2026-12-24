@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Raster } from '../src/core/resample.ts';
-import { mirror, turnRight, withoutBars } from '../src/core/tidy.ts';
+import { mirror, onWhite, turnRight, withoutBars } from '../src/core/tidy.ts';
 import { noise, picture } from './pictures.ts';
 
 const busy = (x: number, y: number) => [90 + 120 * noise(x >> 3, y >> 3), 140, 170];
@@ -55,4 +55,12 @@ test('顺时针转 90 度：左上角到右上角；转四次、翻两次，都�
   assert.deepEqual(turnRight(turnRight(turnRight(once))), p);
   assert.deepEqual(at(mirror(p), 0, 1), at(p, 2, 1));
   assert.deepEqual(mirror(mirror(p)), p);
+});
+
+test('透明的地方垫上白的，半透明的按比例混；不透明的图原样还回去', () => {
+  const colours = [[200, 100, 0, 255], [200, 100, 0, 0], [200, 100, 0, 51]] as const;
+  const { data } = onWhite(picture(3, 1, (x) => colours[x]));
+  assert.deepEqual([...data], [200, 100, 0, 255, 255, 255, 255, 255, 244, 224, 204, 255]);
+  const solid = picture(3, 2, () => [1, 2, 3]);
+  assert.equal(onWhite(solid), solid);
 });
