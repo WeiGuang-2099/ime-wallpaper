@@ -1,9 +1,10 @@
 // 打包好的网页，加上测试里常用的动作。
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import type { Raster } from '../../src/core/resample.ts';
 import type { Circle } from '../../src/core/subject.ts';
@@ -12,6 +13,11 @@ import { browserPath, Page, type Point } from './browser.ts';
 import { encodePng } from './png.ts';
 
 export const noBrowser = !browserPath && '没找到浏览器';
+/** 模型不在仓库里，没有的话只测别的。 */
+export const noModels = !existsSync(new URL('../../models/head.onnx', import.meta.url)) && 'models 文件夹里没有模型';
+
+/** 网页怎么认头：不会认，只能自己圈；听测试指挥；用真的模型。 */
+export type Finds = 'by-hand' | 'pretend' | 'models';
 
 /** 蓝天前面站着一个人，和头在图的哪儿。图里只有脸偏红。 */
 export const PERSON = withPerson(sky(600, 1000, [70, 130, 220], [150, 190, 235]), { x: 240, y: 330, radius: 90 }).picture;
@@ -30,9 +36,10 @@ export class Screen {
     this.#url = url;
   }
 
-  static async start(): Promise<Screen> {
+  static async start(finds: Finds = 'by-hand'): Promise<Screen> {
     const folder = await mkdtemp(join(tmpdir(), 'ime-pictures-'));
-    await build({ logLevel: 'error', build: { outDir: join(folder, 'page') } });
+    const pretend = { find: /^.*\/finder\.ts$/, replacement: fileURLToPath(new URL('./pretendFinder.ts', import.meta.url)) };
+    await build({ logLevel: 'error', build: { outDir: join(folder, 'page') }, mode: finds === 'models' ? 'production' : 'by-hand', resolve: { alias: finds === 'pretend' ? [pretend] : [] } });
     const url = pathToFileURL(join(folder, 'page', '输入法壁纸.html')).href;
     const screen = new Screen(await Page.start(url), folder, url);
     await screen.put('人.png', PERSON);

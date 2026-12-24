@@ -28,6 +28,15 @@ const CURVE: Record<Filter, (x: number) => number> = {
   lanczos: (x) => (x >= -3 && x < 3 ? sinc(x) * sinc(x / 3) : 0),
 };
 
+/** 图垫在一大块灰底上一起缩放：底多大，图的左上角放在哪儿，底有多亮。 */
+export interface Backing {
+  readonly width: number;
+  readonly height: number;
+  readonly left: number;
+  readonly top: number;
+  readonly grey: number;
+}
+
 /** 每个新像素由哪几个旧像素、各占多少算出来。 */
 interface Mix {
   readonly first: Int32Array;
@@ -59,14 +68,38 @@ function mixFor(from: number, to: number, filter: Filter): Mix {
 
 const BITS = 22; // 8 位像素用整数算，小数部分留 22 位
 
+/** 整数的比例。落在图外面、属于灰底的那几份先加好，放在 start 里，图里的照旧一个个加。 */
+function wholeMix(mix: Mix, length: number, lead: number, grey: number) {
+  const first = mix.first.slice();
+  const count = mix.count.slice();
+  const share = Int32Array.from(mix.share, (v) => Math.trunc(v * (1 << BITS) + (v < 0 ? -0.5 : 0.5)));
+  const start = new Int32Array(first.length).fill(1 << (BITS - 1));
+  for (let i = 0; i < first.length; i++) {
+    const line = i * mix.stride;
+    const own = share.slice(line, line + count[i]);
+    const from = clamp(lead - first[i], 0, count[i]);
+    const to = clamp(lead + length - first[i], from, count[i]);
+    for (let k = 0; k < count[i]; k++) if (k < from || k >= to) start[i] += own[k] * grey;
+    share.set(own.subarray(from, to), line);
+    first[i] = first[i] + from - lead;
+    count[i] = to - from;
+  }
+  return { first, count, stride: mix.stride, share, start };
+}
+
+/** 四个通道的图，每个像素都不透明。 */
+export function isOpaque(data: Uint8ClampedArray | Uint8Array): boolean {
+  for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) return false;
+  return true;
+}
+
 /** 缩放 8 位像素，channels 是每个像素几个字节，各算各的。 */
-export function resizeBytes(data: Uint8ClampedArray | Uint8Array, channels: number, width: number, height: number, toWidth: number, toHeight: number, filter: Filter): Uint8ClampedArray {
-  const whole = (m: Mix) => Int32Array.from(m.share, (v) => Math.trunc(v * (1 << BITS) + (v < 0 ? -0.5 : 0.5)));
-  const half = 1 << (BITS - 1);
+export function resizeBytes(data: Uint8ClampedArray | Uint8Array, channels: number, width: number, height: number, toWidth: number, toHeight: number, filter: Filter, on: Backing = { width, height, left: 0, top: 0, grey: 0 }): Uint8ClampedArray {
   let src = data;
-  if (toWidth !== width) {
-    const mix = mixFor(width, toWidth, filter);
-    const share = whole(mix);
+  const opaque = channels === 4 && isOpaque(data); // 不透明的图缩完还是不透明，少算一样，快两成
+  if (toWidth !== width || on.width !== width) {
+    const mix = wholeMix(mixFor(on.width, toWidth, filter), width, on.left, on.grey);
+    const { share } = mix;
     const out = new Uint8ClampedArray(toWidth * height * channels);
     for (let y = 0, o = 0; y < height; y++) {
       const line = y * width * channels;
@@ -74,19 +107,24 @@ export function resizeBytes(data: Uint8ClampedArray | Uint8Array, channels: numb
         const from = line + mix.first[x] * channels;
         const n = mix.count[x];
         const k = x * mix.stride;
+        const half = mix.start[x];
         if (channels === 4) {
-          let r = half, g = half, b = half, a = half;
+          let r = half, g = half, b = half;
           for (let i = 0, p = from; i < n; i++, p += 4) {
             const s = share[k + i];
-            r += src[p] * s;
-            g += src[p + 1] * s;
-            b += src[p + 2] * s;
-            a += src[p + 3] * s;
+            r = (r + Math.imul(src[p], s)) | 0;
+            g = (g + Math.imul(src[p + 1], s)) | 0;
+            b = (b + Math.imul(src[p + 2], s)) | 0;
           }
           out[o] = r >> BITS;
           out[o + 1] = g >> BITS;
           out[o + 2] = b >> BITS;
-          out[o + 3] = a >> BITS;
+          if (opaque) out[o + 3] = 255;
+          else {
+            let a = half;
+            for (let i = 0, p = from + 3; i < n; i++, p += 4) a = (a + Math.imul(src[p], share[k + i])) | 0;
+            out[o + 3] = a >> BITS;
+          }
           o += 4;
         } else {
           for (let c = 0; c < channels; c++) {
@@ -99,19 +137,27 @@ export function resizeBytes(data: Uint8ClampedArray | Uint8Array, channels: numb
     }
     src = out;
   }
-  if (toHeight !== height) {
-    const mix = mixFor(height, toHeight, filter);
-    const share = whole(mix);
+  if (toHeight !== height || on.height !== height) {
+    const mix = wholeMix(mixFor(on.height, toHeight, filter), height, on.top, on.grey);
+    const { share } = mix;
     const line = toWidth * channels;
     const out = new Uint8ClampedArray(line * toHeight);
     const sum = new Int32Array(line);
     for (let y = 0; y < toHeight; y++) {
-      sum.fill(half);
+      sum.fill(mix.start[y]);
       for (let k = 0; k < mix.count[y]; k++) {
         const s = share[y * mix.stride + k];
         const from = (mix.first[y] + k) * line;
-        for (let i = 0; i < line; i++) sum[i] += src[from + i] * s;
+        if (!opaque) for (let i = 0; i < line; i++) sum[i] = (sum[i] + Math.imul(src[from + i], s)) | 0;
+        else {
+          for (let i = 0; i < line; i += 4) {
+            sum[i] = (sum[i] + Math.imul(src[from + i], s)) | 0;
+            sum[i + 1] = (sum[i + 1] + Math.imul(src[from + i + 1], s)) | 0;
+            sum[i + 2] = (sum[i + 2] + Math.imul(src[from + i + 2], s)) | 0;
+          }
+        }
       }
+      if (opaque) for (let i = 3; i < line; i += 4) sum[i] = 255 << BITS;
       for (let i = 0; i < line; i++) out[y * line + i] = sum[i] >> BITS;
     }
     src = out;
@@ -119,8 +165,8 @@ export function resizeBytes(data: Uint8ClampedArray | Uint8Array, channels: numb
   return src === data ? new Uint8ClampedArray(data) : (src as Uint8ClampedArray);
 }
 
-export function resize(picture: Raster, width: number, height: number, filter: Filter): Raster {
-  return { width, height, data: resizeBytes(picture.data, 4, picture.width, picture.height, width, height, filter) };
+export function resize(picture: Raster, width: number, height: number, filter: Filter, on?: Backing): Raster {
+  return { width, height, data: resizeBytes(picture.data, 4, picture.width, picture.height, width, height, filter, on) };
 }
 
 /** 从图里剪一块。超出图的地方是全黑、全透明。 */

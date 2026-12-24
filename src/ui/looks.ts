@@ -1,5 +1,6 @@
-// 一张图能挑哪几种样子。样子是"怎么摆"，用户圈的是"谁"，两件事分开。
-import { circledFace, WHOLE_PICTURE, wholeBody, type Circle, type Subject } from '../core/subject.ts';
+// 一张图能挑哪几种样子。样子是"怎么摆"，圈住的是"谁"，两件事分开。
+import type { Person } from '../core/find.ts';
+import { circledFace, WHOLE_PICTURE, wholeBody, type Circle, type Head, type Subject } from '../core/subject.ts';
 
 export type LookId = 'light' | 'dark' | 'body' | 'whole';
 
@@ -10,40 +11,75 @@ export const SHAPE_OF: Readonly<Record<LookId, Shape>> = { light: 'subject', dar
 
 export const LOOK_NAME: Readonly<Record<LookId, string>> = { light: '浅色底', dark: '深色底', body: '露全身', whole: '整张放进去' };
 
-/** 用户在原图上圈的。 */
+/** 原图上的圈。 */
 export interface Ring {
   readonly circle: Circle;
   /** 头往右歪了多少度，做出来会把它转正。 */
   readonly tilt: number;
 }
 
-export interface Mark extends Ring {
+/** 用户圈的。 */
+export interface Circled extends Ring {
   /** 圈的是脸，就按眼睛的高低来摆；不是脸，就把圆心摆在正中间。 */
   readonly face: boolean;
 }
+
+/** 自动认出来的。量得比圈细，直接照量的数摆，不按圈来。 */
+export interface Recognised {
+  readonly subject: Subject;
+  /** 认到人的话，头在哪儿。两个人一起摆时是主角的。 */
+  readonly head?: Head;
+}
+
+export type Mark = Circled | Recognised;
 
 /** aspect 是图的宽除以高。focus 是没圈的时候图里最显眼的地方。 */
 export function subjectFor(shape: Shape, mark: Mark | undefined, aspect: number, focus: { x: number; y: number }): Subject {
   if (shape === 'whole') return WHOLE_PICTURE;
   if (!mark) return { kind: 'scene', focus };
+  if ('subject' in mark) {
+    const { subject, head } = mark;
+    if (!head || (subject.kind === 'figure') === (shape === 'body')) return subject;
+    return shape === 'body' ? wholeBody(head) : { kind: 'head', heads: [head] };
+  }
   if (!mark.face) return { kind: 'marked', circle: mark.circle };
   const face = circledFace(mark.circle, aspect);
   return shape === 'body' && face.kind === 'head' ? wholeBody(face.heads[0]) : face;
 }
 
 /** 头够小、下面露得出身子，才有"露全身"。头再大一点，露全身和整张放进去就差不多了，不用再多一种。 */
-function hasBody({ circle, face, tilt }: Mark): boolean {
-  const head = 2 * circle.radius;
-  return face && Math.abs(tilt) < 30 && head <= 0.11 && 1 - circle.y - circle.radius >= 2.5 * head;
+function hasBody(mark: Mark): boolean {
+  const roomFor = (high: number, chin: number) => high <= 0.11 && 1 - chin >= 2.5 * high;
+  if (!('subject' in mark)) return mark.face && Math.abs(mark.tilt) < 30 && roomFor(2 * mark.circle.radius, mark.circle.y + mark.circle.radius);
+  const { subject, head } = mark;
+  if (!head || (subject.kind === 'head' && subject.heads.length > 1)) return false;
+  return subject.kind === 'figure' || roomFor(head.chin - head.top, head.chin);
 }
 
 export function looksFor(mark: Mark | undefined): readonly LookId[] {
   return mark && hasBody(mark) ? ['light', 'dark', 'body', 'whole'] : ['light', 'dark', 'whole'];
 }
 
-/** 名字下面的小字。best 是自动选中的底色。 */
-export function noteFor(look: LookId, best: 'light' | 'dark'): string {
-  const chosen = look === best ? '自动选的' : '';
+/** 用户没挑的时候用哪一种。人太小，摆头会糊，就露全身。best 是该配浅色底还是深色底。 */
+export const usualLook = (mark: Mark | undefined, best: 'light' | 'dark'): LookId => (mark && 'subject' in mark && mark.subject.kind === 'figure' ? 'body' : best);
+
+/** 名字下面的小字。usual 是自动选中的那一种。 */
+export function noteFor(look: LookId, usual: LookId): string {
+  const chosen = look === usual ? '自动选的' : '';
   if (look === 'dark') return chosen ? `${chosen}，配白字` : '配白字';
   return look === 'whole' ? '有字的图用这个' : chosen;
+}
+
+const aroundHead = ({ x, top, chin }: Head): Circle => ({ x, y: (top + chin) / 2, radius: (chin - top) / 2 });
+
+/** 认出来的东西，在原图上圈在哪儿。风景没有圈；透明图和纯色底的图没有人时，摆的是整个图案，也没有圈。 */
+export function ringOf({ subject, head }: Recognised, cutout: boolean): Ring | undefined {
+  if (head) return { circle: aroundHead(head), tilt: 0 };
+  return subject.kind === 'thing' && !cutout ? { circle: subject.circle, tilt: 0 } : undefined;
+}
+
+/** 认到了、但没有圈住的人，画虚线圈，点一下就换过去。which 是第几个人。 */
+export function othersThan(ring: Ring | undefined, people: readonly Person[], aspect: number): { which: number; circle: Circle }[] {
+  const apart = (a: Circle, b: Circle) => Math.hypot((a.x - b.x) * aspect, a.y - b.y) > 0.6 * Math.max(a.radius, b.radius);
+  return people.map(({ head }, which) => ({ which, circle: aroundHead(head) })).filter(({ circle }) => !ring || apart(circle, ring.circle));
 }

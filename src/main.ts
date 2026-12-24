@@ -2,14 +2,16 @@
 import { AllClear } from './core/analyse.ts';
 import { CANVAS_WIDTH } from './core/canvas.ts';
 import { brightnessOf, checkList, CHECK_SCALE, checkTyping, type Brightness } from './core/check.ts';
+import { mirrorFound, type Found } from './core/find.ts';
 import { adjust, type Recipe, type Tone } from './core/recipe.ts';
 import type { Raster } from './core/resample.ts';
 import { layoutWindow, stripHeight, type Tier, type WindowSettings } from './core/windowModel.ts';
 import { createCandidateWindow, type CandidateWindow } from './ui/candidateWindow.ts';
 import { breathe, get, make, putPixels } from './ui/dom.ts';
+import { openFinder, type Finder } from './ui/finder.ts';
 import { createGhost } from './ui/ghost.ts';
 import { createHandles, type Subject } from './ui/handles.ts';
-import { LOOK_NAME, looksFor, noteFor, SHAPE_OF, type LookId, type Mark, type Ring, type Shape } from './ui/looks.ts';
+import { LOOK_NAME, looksFor, noteFor, othersThan, ringOf, SHAPE_OF, usualLook, type LookId, type Mark, type Recognised, type Ring, type Shape } from './ui/looks.ts';
 import { isStill, STILL, type Nudge } from './ui/nudge.ts';
 import { decode, listenForPictures } from './ui/openFile.ts';
 import { createPhoto } from './ui/photo.ts';
@@ -22,8 +24,8 @@ import { ALL_CLEAR, TOO_LARGE, type Trouble } from './ui/trouble.ts';
 
 /* ---------- 记着什么 ---------- */
 
-/** asking 是图放进来了，还不知道里面有没有人。 */
-type Phase = 'empty' | 'asking' | 'ready' | 'exported';
+/** finding 是图放进来了，正在认头。asking 是没认到，还不知道里面有没有人。 */
+type Phase = 'empty' | 'finding' | 'asking' | 'ready' | 'exported';
 
 let session: Session | undefined;
 let phase: Phase = 'empty';
@@ -33,9 +35,15 @@ let opening = '';
 let trouble: Trouble | undefined;
 let settings: WindowSettings = readSettings();
 let sample: SampleId = 'hello';
-/** 用户在原图上圈的，和圈的是不是脸。 */
+/** 自动认到了什么。没有模型、认不了、还没认完，都是空的。 */
+let found: Found | undefined;
+/** 照认到的哪一个摆：全照自动的，还是只摆第几个人。用户一动圈就清掉，改按圈来。 */
+let using: 'all' | number | undefined;
+/** 原图上的圈，自动画的或者用户画的，和圈的是不是脸。 */
 let ring: Ring | undefined;
 let face = true;
+/** 用户说过图里没有人物。再圈就是别的东西了。 */
+let nobody = false;
 /** 用户点过的样子和底色。没点过就用自动选的。 */
 let picked: LookId | undefined;
 let tones: Partial<Record<LookId, Tone>> = {};
@@ -45,14 +53,22 @@ let holding: LookId | undefined;
 /** 手停下来以后要做的事，是个定时器。 */
 let pausing = 0;
 
-const mark = (): Mark | undefined => ring && { ...ring, face };
+function recognised(): Recognised | undefined {
+  if (!found || using === undefined) return undefined;
+  const { head, alone } = found.people[using === 'all' ? 0 : using] ?? {};
+  return head ? { subject: using === 'all' ? found.subject : alone, head } : { subject: found.subject };
+}
+
+const mark = (): Mark | undefined => recognised() ?? (ring && { ...ring, face });
 const recipesOf = (look: LookId) => session!.recipes(SHAPE_OF[look], mark(), settings);
 const best = () => recipesOf('light').best;
 const looks = () => (session ? looksFor(mark()) : (['light'] as const));
 
+const usual = () => usualLook(mark(), best());
+
 function chosen(): LookId {
   if (!session) return 'light';
-  return holding ?? (picked && looks().includes(picked) ? picked : best());
+  return holding ?? (picked && looks().includes(picked) ? picked : usual());
 }
 
 const toneOf = (look: LookId): Tone => tones[look] ?? (look === 'light' || look === 'dark' ? look : recipesOf(look).best);
@@ -171,7 +187,8 @@ function speak(): void {
   const sheet = sheets.get(look);
   let line = { text: session ? '' : '图里的人会缩小，放到虚线圈这里，四周淡进底色。', bad: false };
   if (sheet) line = sayClarity({ shown: measure(sheet, sample), typing: checkTyping(sheet.light, settings, sheet.whiteText) }, !isStill(nudges[SHAPE_OF[look]]));
-  if (phase === 'asking') line.text = (session?.cutout ? '先按整个图案摆了一版。' : '先当风景摆了一版。') + line.text;
+  if (phase === 'finding') line = { text: '先摆了一版，等找到人再换成最后的样子。', bad: false };
+  if (phase === 'asking') line.text = (found ? '还没确认：' : '') + (session?.cutout ? '先按整个图案摆了一版。' : ring ? '先突出圈住的这一块。' : '先当风景摆了一版。') + line.text;
   setLine(line);
 }
 
@@ -206,7 +223,7 @@ function render(): void {
     key.textContent = String(at + 1);
     if (element.hidden) continue;
     const recipe = session && finished(id);
-    note.textContent = session ? noteFor(id, best()) : '';
+    note.textContent = session ? noteFor(id, usual()) : '';
     frame.show(wordsOf(sample, settings.perPage), settings, recipe?.whiteText, recipe && `rgb(${recipe.base.join()})`);
   }
   if (session) {
@@ -223,8 +240,8 @@ function render(): void {
   for (const button of document.querySelectorAll<HTMLButtonElement>('.words button')) button.setAttribute('aria-pressed', String(button.value === sample));
 
   gap.hidden = session !== undefined;
-  handleBox.hidden = !session || phase === 'exported';
-  undo.hidden = !session || phase === 'exported' || !touched(now);
+  handleBox.hidden = !canDrag();
+  undo.hidden = !canDrag() || !touched(now);
   if (session) {
     const recipes = recipesOf(now);
     for (const input of handleBox.querySelectorAll<HTMLInputElement>('.base input')) {
@@ -263,18 +280,31 @@ function renderPane(): void {
   get('.photo').hidden = !session;
   get('.drop').hidden = session !== undefined;
   get('footer').hidden = !session;
-  get('.tools').hidden = !session;
+  get('.tools').hidden = !session || phase === 'finding';
+  get('#finding').hidden = phase !== 'finding';
+  get<HTMLButtonElement>('#save').disabled = phase === 'finding';
   get('#name').textContent = fileName;
   get('#nobody').hidden = phase !== 'asking';
+  get('#both').hidden = !isPair() || using === 'all';
   get('#unmark').hidden = !ring;
   const notFace = get<HTMLInputElement>('#not-face');
   notFace.checked = !face;
   (notFace.parentElement as HTMLElement).hidden = !ring;
-  if (opening) told.textContent = `正在打开 ${opening}`;
-  else if (!session) told.textContent = '图只在这台电脑上处理，不上传。';
-  else if (ring) told.textContent = '按你圈的摆好了。圆圈可以拖，拖圈边改大小，拖小圆点转正。';
-  else if (phase === 'asking') told.innerHTML = '<b>图里有人物吗？</b><br>有的话，在头的中间按住往外拉，圈住整个头。';
-  else told.textContent = '想突出哪里，就在那里的中间按住往外拉，圈住它。';
+  if (phase === 'asking' && (!ring || using !== undefined)) told.innerHTML = `<b>${found ? '没找到人。' : ''}图里有人物吗？</b><br>有的话，在头的中间按住往外拉，圈住整个头。`;
+  else told.textContent = tell();
+}
+
+/** 原图下面那句话。 */
+function tell(): string {
+  if (opening) return `正在打开 ${opening}`;
+  if (!session) return '图只在这台电脑上处理，不上传。';
+  if (phase === 'finding') return '正在找图里的人，要几秒钟。';
+  if (!found || using === undefined) return ring ? '按你圈的摆好了。圆圈可以拖，拖圈边改大小，拖小圆点转正。' : '想突出哪里，就在那里的中间按住往外拉，圈住它。';
+  const people = found.people.length;
+  if (people === 0) return `没认到人，${ring ? '突出的是圈住的这一块' : session.cutout ? '整个图案都摆进去了' : '当风景摆好了'}。想突出别的地方，就在那里的中间按住往外拉，圈住它。`;
+  if (people === 1) return '认到 1 个人。不对的话，在头的中间按住往外拉，重新圈。';
+  if (isPair() && using === 'all') return `认到 ${people} 个人，两个一起摆进去了。点谁的头，就只摆谁。`;
+  return `认到 ${people} 个人。点另一个人的头，就换成那一个。`;
 }
 
 /** 屏幕放不下就把候选框缩小，再把画好的图和手柄对上去。 */
@@ -293,9 +323,12 @@ function fit(): void {
 
 /* ---------- 拖动 ---------- */
 
+/** 正在认的时候不让拖：一会儿就要换掉，拖了也白拖。 */
+const canDrag = () => session !== undefined && phase !== 'finding' && phase !== 'exported';
+
 /** 手柄和拖动现在管的是哪一张。 */
 function current(): Subject | undefined {
-  if (!session || phase === 'exported') return undefined;
+  if (!session || !canDrag()) return undefined;
   const look = chosen();
   const { frame } = rows[look];
   return { recipe: automatic(look), nudge: nudges[SHAPE_OF[look]], pictureHeight: session.picture.height, cutout: session.cutout, pixel: frame.area.width / CANVAS_WIDTH, start: frame.shrink };
@@ -327,11 +360,14 @@ function live(held: boolean): void {
 
 /** 拖完了。 */
 function settle(): void {
-  if (ring) {
-    if (phase === 'asking') phase = 'ready';
-    if (session?.sharpen(ring)) showPicture();
-  }
+  if (ring && using === undefined && phase === 'asking') phase = 'ready';
+  sharpen();
   update();
+}
+
+/** 圈住的东西太小，就换成更清楚的图。 */
+function sharpen(): void {
+  if (ring && session?.sharpen(ring, SHAPE_OF[chosen()])) showPicture();
 }
 
 const quick = document.createElement('canvas');
@@ -364,6 +400,7 @@ function place(dragging: boolean): void {
 function pick(look: LookId): void {
   const onRadio = document.activeElement === rows[chosen()].radio;
   picked = look;
+  sharpen();
   update();
   if (onRadio) rows[look].radio.focus({ preventScroll: true });
 }
@@ -372,7 +409,19 @@ const photo = createPhoto(get('.frame'), {
   change({ ring: to, fresh }, held) {
     goOn();
     const now = chosen();
+    if (phase === 'finding') {
+      // 用户自己圈了，就不用找了
+      finder?.stop();
+      searches++;
+      phase = 'ready';
+    }
+    if (using !== undefined) {
+      if (fresh) face = !nobody;
+      else if (now === 'body') picked = now; // 只是挪了挪圈，摆法不跟着变
+      using = undefined;
+    }
     ring = to;
+    showRings();
     if (fresh) {
       // 换了一个主体，原来拖过的就不作数了
       nudges = { ...nudges, subject: STILL, body: STILL };
@@ -382,13 +431,63 @@ const photo = createPhoto(get('.frame'), {
     live(held);
   },
   settled: settle,
+  tapped(which) {
+    const person = which === undefined ? (isPair() && using === 'all' ? 0 : undefined) : othersNow()[which]?.which;
+    if (person === undefined) return;
+    if (picked === 'body' || picked === 'whole') picked = undefined;
+    use(person);
+  },
 });
+
+/** 自动摆的是两个人一起。 */
+const isPair = () => found?.subject.kind === 'head' && found.subject.heads.length > 1;
+
+/** 认到了、但没有圈住的人。 */
+const othersNow = () => (session && found ? othersThan(ring, found.people, session.picture.width / session.picture.height) : []);
+const showRings = () => photo.ring(ring, othersNow().map(({ circle }) => circle));
 
 /** 换了一张图，或者图转了、翻了、变清楚了。 */
 function showPicture(): void {
   const { picture, cutout } = session!;
-  photo.show(picture, ring);
+  photo.show(picture);
+  showRings();
   ghost.use(picture, cutout);
+}
+
+/** 照自动认出来的摆，圈也跟着画上去。 */
+function use(which: 'all' | number): void {
+  using = which;
+  const now = recognised()!;
+  ring = ringOf(now, session!.cutout);
+  face = now.head !== undefined || !ring;
+  nudges = { ...nudges, subject: STILL, body: STILL };
+  goOn();
+  sharpen();
+  showRings();
+  update();
+}
+
+const finder = openFinder();
+/** 第几次认。图换了、用户自己圈了，还没认完的就不作数了。 */
+let searches = 0;
+
+/** 认现在这张图。先当风景摆着，认到了再换。 */
+async function search(looking = finder?.find(session!.picture)): Promise<void> {
+  const mine = ++searches;
+  const { picture } = session!;
+  [phase, found, using, ring, face, nobody] = [looking ? 'finding' : 'asking', undefined, undefined, undefined, true, false];
+  showPicture();
+  update();
+  if (!looking) return;
+  const result = await looking;
+  if (mine !== searches) return;
+  found = result;
+  // 竖图多半有人，没找到就问一句。横图和方图多半是风景，直接用
+  phase = found && (found.people.length > 0 || picture.width > 0.9 * picture.height) ? 'ready' : 'asking';
+  const still = trouble;
+  if (found) use('all');
+  else update();
+  if (still) fail(still); // 刚又放进来一张打不开的，那几句话还没看完
 }
 
 let openings = 0;
@@ -407,21 +506,23 @@ async function open(file: File, name: string): Promise<void> {
   opening = '';
   if ('title' in source) return fail(source);
   let next: Session;
+  let looking: ReturnType<Finder['find']> | undefined;
   try {
-    next = openSession(source);
+    next = openSession(source, (picture) => (looking = finder?.find(picture)));
   } catch (error) {
     source.close();
+    if (looking) finder?.stop();
+    if (looking && phase === 'finding') void search(); // 刚才那张的也跟着停了，重新认
     if (error instanceof AllClear) return fail(ALL_CLEAR(name));
     if (error instanceof RangeError || error instanceof DOMException) return fail(TOO_LARGE(name));
     throw error;
   }
   session?.close();
   session = next;
-  [fileName, phase, ring, face, picked, tones] = [name, 'asking', undefined, true, undefined, {}];
+  [fileName, picked, tones] = [name, undefined, {}];
   nudges = { subject: STILL, body: STILL, whole: STILL };
   sheets.clear();
-  showPicture();
-  update();
+  void search(looking);
 }
 
 function fail(what: Trouble): void {
@@ -477,19 +578,23 @@ undo.addEventListener('click', () => {
 });
 
 get('#nobody').addEventListener('click', () => {
-  phase = 'ready';
-  face = false; // 再圈就是别的东西了
+  [phase, face, nobody] = ['ready', false, true];
   update();
+});
+get('#both').addEventListener('click', () => {
+  use('all');
 });
 get('#turn').addEventListener('click', () => {
   if (!session) return;
   session.turn();
+  nudges = { subject: STILL, body: STILL, whole: STILL };
+  if (finder && (!ring || using !== undefined)) return void search(); // 转正了，再认一遍
   if (ring) {
     const { circle: { x, y, radius }, tilt } = ring;
     const { width, height } = session.picture; // 已经转过来的
     ring = { circle: { x: 1 - y, y: x, radius: (radius * width) / height }, tilt };
   }
-  nudges = { subject: STILL, body: STILL, whole: STILL };
+  found = undefined; // 认到的人都躺下了
   goOn();
   showPicture();
   update();
@@ -498,19 +603,21 @@ get('#flip').addEventListener('click', () => {
   if (!session) return;
   session.flip();
   if (ring) ring = { circle: { ...ring.circle, x: 1 - ring.circle.x }, tilt: -ring.tilt };
+  found = found && mirrorFound(found);
   goOn();
   showPicture();
   update();
 });
 get<HTMLInputElement>('#not-face').addEventListener('change', (e) => {
   face = !(e.target as HTMLInputElement).checked;
+  using = undefined; // 认错了，改按圈来
   goOn();
   update();
 });
 get('#unmark').addEventListener('click', () => {
-  ring = undefined;
+  [ring, using] = [undefined, undefined];
   nudges = { ...nudges, subject: STILL, body: STILL };
-  photo.ring(ring);
+  showRings();
   goOn();
   update();
 });
@@ -526,8 +633,8 @@ get('#save').addEventListener('click', async () => {
   const name = nameFor(fileName);
   const saved = await savePng(from.draw(finished(chosen()), 1), name);
   main.inert = false;
-  button.disabled = false;
   button.textContent = '导出图片';
+  renderPane(); // 按钮能不能点，要看现在在做什么
   if (session !== from) return; // 这会儿又放了一张进来
   if (!saved) return fail(TOO_LARGE(fileName));
   get('#file').textContent = name;

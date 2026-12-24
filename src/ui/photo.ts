@@ -1,7 +1,9 @@
 // 右边的原图。在图上按住往外拉就圈出一个圆；圆能拖，拖圈边改大小，拖上面的小圆点转正。
+// 认到的别的人画虚线圈，点一下就换。
 import { clamp } from '../core/numbers.ts';
 import type { Raster } from '../core/resample.ts';
-import { get, onDrag, pen, putPixels, type Changes } from './dom.ts';
+import type { Circle } from '../core/subject.ts';
+import { get, make, onDrag, pen, putPixels, type Changes } from './dom.ts';
 import type { Ring } from './looks.ts';
 
 export interface RingChange {
@@ -10,30 +12,42 @@ export interface RingChange {
   readonly fresh: boolean;
 }
 
+export interface PhotoChanges extends Changes<RingChange> {
+  /** 点了一下。which 是第几个虚线圈，点的是正在用的圈就没有。 */
+  tapped(which: number | undefined): void;
+}
+
 export interface Photo {
   /** 换图、转向以后，显示新的样子。 */
-  show(picture: Raster, ring: Ring | undefined): void;
-  ring(to: Ring | undefined): void;
+  show(picture: Raster): void;
+  /** 画上圈。others 是别的人在哪儿，画成虚线。 */
+  ring(to: Ring | undefined, others: readonly Circle[]): void;
 }
 
 /** 圈至少这么大，CSS 像素。再小就是手抖点了一下。 */
 const LEAST = 7;
 
 /** frame 是放图的那块地方，图照它的大小缩放。 */
-export function createPhoto(frame: HTMLElement, { change, settled }: Changes<RingChange>): Photo {
+export function createPhoto(frame: HTMLElement, { change, settled, tapped }: PhotoChanges): Photo {
   const element = get('.photo', frame);
   const canvas = get<HTMLCanvasElement>('canvas', element);
   const circle = get('.ring', element);
   let ring: Ring | undefined;
+  let others: HTMLElement[] = [];
   let aspect = 1;
 
+  const put = (on: HTMLElement, { x, y, radius }: Circle, tilt = 0) => {
+    const share = (v: number) => `${v * 100}%`;
+    on.style.cssText = `left:${share(x - radius / aspect)};top:${share(y - radius)};width:${share((2 * radius) / aspect)};height:${share(2 * radius)};transform:rotate(${tilt}deg)`;
+  };
   const draw = () => {
     circle.hidden = !ring;
     element.tabIndex = ring ? -1 : 0;
-    if (!ring) return;
-    const { circle: { x, y, radius }, tilt } = ring;
-    const share = (v: number) => `${v * 100}%`;
-    circle.style.cssText = `left:${share(x - radius / aspect)};top:${share(y - radius)};width:${share((2 * radius) / aspect)};height:${share(2 * radius)};transform:rotate(${tilt}deg)`;
+    if (ring) put(circle, ring.circle, ring.tilt);
+  };
+  const choose = (which: number) => {
+    tapped(which);
+    circle.focus({ preventScroll: true });
   };
   const set = (to: Ring, fresh: boolean, held: boolean) => {
     const { x, y, radius } = to.circle;
@@ -65,7 +79,8 @@ export function createPhoto(frame: HTMLElement, { change, settled }: Changes<Rin
         set({ circle: { x, y, radius: Math.max(far, LEAST) / box.height }, tilt: 0 }, true, true);
       },
       end() {
-        if (!drawn) return;
+        const which = others.indexOf(down.target as HTMLElement);
+        if (!drawn) return which >= 0 ? choose(which) : undefined;
         circle.focus({ preventScroll: true }); // 接着就能用方向键微调
         settled();
       },
@@ -92,7 +107,7 @@ export function createPhoto(frame: HTMLElement, { change, settled }: Changes<Rin
         } else next = { ...start, circle: { ...from, x: from.x + right / box.width, y: from.y + below / box.height } };
         set(next, false, true);
       },
-      end: (moved) => moved && settled(),
+      end: (moved) => (moved ? settled() : tapped(undefined)),
     };
   });
   circle.addEventListener('pointermove', (e) => {
@@ -101,7 +116,7 @@ export function createPhoto(frame: HTMLElement, { change, settled }: Changes<Rin
 
   // 不用鼠标也能圈：回车放一个圈，方向键挪，加减号改大小，方括号转
   element.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || others.includes(e.target as HTMLElement)) return;
     if (!ring) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
@@ -138,17 +153,26 @@ export function createPhoto(frame: HTMLElement, { change, settled }: Changes<Rin
   });
 
   return {
-    show(picture, to) {
+    show(picture) {
       aspect = picture.width / picture.height;
       const k = Math.min(1, 1600 / Math.max(picture.width, picture.height));
       canvas.width = Math.max(1, Math.round(picture.width * k));
       canvas.height = Math.max(1, Math.round(picture.height * k));
       pen(canvas).drawImage(putPixels(picture), 0, 0, canvas.width, canvas.height);
       frame.style.setProperty('--aspect', String(aspect));
-      this.ring(to);
     },
-    ring(to) {
+    ring(to, people) {
       ring = to;
+      for (const other of others) other.remove();
+      others = people.map((where, i) => {
+        const other = make('<button type="button" class="other" aria-label="换成这个人"></button>');
+        put(other, where);
+        other.addEventListener('click', (e) => {
+          if (e.detail === 0) choose(i); // 用键盘按的。鼠标点的，上面已经管了
+        });
+        return other;
+      });
+      circle.before(...others);
       draw();
     },
   };
