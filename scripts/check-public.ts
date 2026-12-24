@@ -8,7 +8,7 @@ const OWNER = 'WeiGuang-2099';
 const NOREPLY = '@users.noreply.github.com';
 const MAX_BYTES = 400_000;
 
-/** 不该出现在仓库里的路径。自己画的图要放进来时，先看过，再加到 OWN_PICTURES。 */
+/** 不该出现在仓库里的路径。 */
 const FORBIDDEN_PATHS: [RegExp, string][] = [
   [/(^|\/)testpic\//, '用户自己的图'],
   [/^docs\//, '调研、设计、计划的文档只留在本机'],
@@ -17,7 +17,17 @@ const FORBIDDEN_PATHS: [RegExp, string][] = [
   [/\.(png|jpe?g|webp|gif|bmp|avif|heic|heif|psd|rgba?|raw|npy|npz)$/i, '图片或像素数据'],
   [/(^|\/)(node_modules|dist|tmp|screenshots)\//, '不进仓库的文件夹'],
 ];
-const OWN_PICTURES = new Set<string>([]);
+
+/** 能公开的图：自己画的，或者没有版权的。先看过，再把 git hash-object 给的编号记在这里。图一换，编号就对不上，要重新看。 */
+const PUBLIC_PICTURES: Readonly<Record<string, string>> = {
+  // README 的例子：维米尔、弗里德里希和葛饰北斋的画，还有用它们做的候选框
+  'examples/girl-from.webp': '2e5006070ae637a580df4c78e59a6bcec7acb18c',
+  'examples/girl.webp': '193271fcec6037f1d8e021f2ec864d2db3cc287b',
+  'examples/wanderer-from.webp': '60a9d86b4c345a63e63d3eaa7c0b961872ba8074',
+  'examples/wanderer.webp': 'ba37c236eb239216123c682db9b950552117a483',
+  'examples/wave-from.webp': 'e913806be33449b1ce0536200fafaebb563084cc',
+  'examples/wave.webp': 'f5dca01ac9c452e4ca22fac1f83cfe200a72f616',
+};
 
 const FORBIDDEN_TEXT: [RegExp, string][] = [
   [/(?<![A-Za-z])[A-Za-z]:[\\/]{1,2}(?![\\/]|Windows[\\/])[^\s"'`<>|)]+/g, '本机路径'],
@@ -28,8 +38,11 @@ const FORBIDDEN_TEXT: [RegExp, string][] = [
 ];
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}/g; // 结尾要是字母，免得把"包名@版本号"也算进来
 
-export function problemsInPath(path: string): string[] {
-  if (OWN_PICTURES.has(path)) return [];
+const canBePublic = (path: string, id: string | undefined) => id !== undefined && PUBLIC_PICTURES[path] === id;
+
+/** id 是 git 给这份内容的编号。 */
+export function problemsInPath(path: string, id?: string): string[] {
+  if (canBePublic(path, id)) return [];
   return FORBIDDEN_PATHS.filter(([rule]) => rule.test(path)).map(([, why]) => `${path}：${why}`);
 }
 
@@ -88,13 +101,15 @@ function main(): void {
   }
 
   const problems: string[] = [];
+  let pictures = 0;
   for (const [key, path] of blobs) {
-    problems.push(...problemsInPath(path));
-    const data = git('cat-file', 'blob', key.split(' ')[0] ?? '');
+    const [id = ''] = key.split(' ');
+    problems.push(...problemsInPath(path, id));
+    const data = git('cat-file', 'blob', id);
     if (data.length > MAX_BYTES) problems.push(`${path}：${Math.round(data.length / 1000)} KB，太大，先看看是什么`);
-    if (data.includes(0)) {
-      if (!OWN_PICTURES.has(path)) problems.push(`${path}：不是文本`);
-    } else problems.push(...problemsInText(path, data.toString('utf8'), words));
+    if (canBePublic(path, id)) pictures++;
+    else if (data.includes(0)) problems.push(`${path}：不是文本`);
+    else problems.push(...problemsInText(path, data.toString('utf8'), words));
   }
   for (const hash of commits) {
     const [an = '', ae = '', cn = '', ce = '', ...message] = git('show', '-s', '--format=%an%n%ae%n%cn%n%ce%n%B', hash).toString('utf8').split('\n');
@@ -106,7 +121,7 @@ function main(): void {
     console.error(`不能推，有 ${problems.length} 处要处理：`);
     for (const p of new Set(problems)) console.error(`  ${p}`);
     process.exitCode = 1;
-  } else console.log(`可以推：查了 ${commits.length} 个还没推的提交、${blobs.size} 个文件，没有图片、模型和个人信息。`);
+  } else console.log(`可以推：查了 ${commits.length} 个还没推的提交、${blobs.size} 个文件，没有模型和个人信息，图片只有 ${pictures} 张能公开的例图。`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

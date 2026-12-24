@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { problemsInCommit, problemsInPath, problemsInText } from '../scripts/check-public.ts';
 
@@ -14,6 +16,20 @@ test('图片、模型和本机文档不能进仓库', () => {
   }
   for (const path of ['README.md', 'src/core/canvas.ts', 'index.html', 'package-lock.json', 'src/icon.svg']) {
     assert.deepEqual(problemsInPath(path), [], path);
+  }
+});
+
+test('README 里的例图按内容放行，换了内容或者换了地方都要重新看', () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
+  const pictures = [...read('README.md').toString('utf8').matchAll(/<img src="([^"]+)"/g)].map(([, path = '']) => path);
+  assert.equal(pictures.length > 0, true);
+  for (const path of pictures) {
+    const data = read(path);
+    const id = createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'); // 和 git hash-object 算出来的一样
+    assert.deepEqual(problemsInPath(path, id), [], path);
+    assert.equal(problemsInPath(path, id.split('').reverse().join('')).length, 1, `${path} 换了内容`);
+    assert.equal(problemsInPath(`src/${path}`, id).length, 1, `${path} 换了地方`);
+    assert.equal(problemsInPath(path).length, 1, `${path} 不知道内容`);
   }
 });
 
