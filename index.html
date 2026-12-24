@@ -9,105 +9,113 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <h1 class="unseen">输入法壁纸</h1>
     <main data-phase="empty">
-      <div class="work">
-        <div class="top">
-          <div class="set">
-            <span>你的输入法：</span>
-            <label>高度<select id="tier">
-              <option value="small">小</option>
-              <option value="medium">中</option>
-              <option value="large">大</option>
-              <option value="xlarge">特大</option>
-            </select></label>
-            <label>字号<select id="font-size">
-              <option>14</option>
-              <option>16</option>
-              <option>18</option>
-              <option>20</option>
-            </select></label>
-            <label>每页<select id="per-page">
-              <option value="3">3 个</option>
-              <option value="4">4 个</option>
-              <option value="5">5 个</option>
-              <option value="6">6 个</option>
-              <option value="7">7 个</option>
-              <option value="8">8 个</option>
-              <option value="9">9 个</option>
-            </select></label>
-          </div>
-          <div class="words" role="group" aria-label="换个词看看"><span>试打</span></div>
-        </div>
-
-        <div class="looks" role="radiogroup" aria-label="样子，按数字键也能换"></div>
-
-        <section class="others" aria-label="打别的字时的样子">
-          <p class="cap">导出的是同一张图，打别的字时是这样：</p>
-          <div class="row" id="long"><div class="label">打整句</div><div class="cell"></div></div>
-          <div class="row" id="short"><div class="label">候选少的时候</div><div class="cell two"></div></div>
-        </section>
-
-        <section class="done" aria-label="怎么用上" tabindex="-1">
-          <p>已经导出：<b id="file"></b>，一般在“下载”文件夹里。</p>
-          <ol>
-            <li>先把它挪到一个不会删的文件夹。系统只记图片放在哪儿，图没了，背景也就没了。</li>
-            <li>打开系统的“文本输入”设置。<a class="button" href="ms-settings:personalization-textinput">打开设置</a></li>
-            <li>点“编辑自定义主题”。以前没设过的，点“添加自定义主题”，动手前先截个图，记下现在用的是哪个主题。</li>
-            <li>
-              在“候选窗口(简体中文)”下面，照着这样选：
-              <table>
-                <tr><td>背景图片</td><td>刚才那张图</td></tr>
-                <tr><td>选择契合度</td><td>填充</td></tr>
-                <tr><td>图像亮度</td><td>不用动</td></tr>
-                <tr><td>建议文本颜色</td><td id="text-colour"></td></tr>
-              </table>
-            </li>
-            <li>保存，然后随便找个地方打几个字看看。</li>
-          </ol>
-          <p>没有变化的话，多半是开着“使用以前版本的微软拼音”，开着它主题不起作用。</p>
-          <p><button type="button" id="back">接着改</button></p>
-        </section>
-
-        <section class="about">
-          <p>手机壁纸、电脑壁纸、头像都行。JPG、PNG、WebP、AVIF 直接打开，动图取第一帧。</p>
-          <p>最上面三项照你输入法里的设置选，选到和你平时打字看到的一样大、一样多。每页几个最要紧，选错了，字会压在图上。</p>
-          <p>做好的图是一张 PNG，到系统设置里选上就能用。这个工具和微软没有关系。</p>
-          <p>代码按 AGPL-3.0 开源，在 <a class="plain" href="https://github.com/WeiGuang-2099/ime-wallpaper" target="_blank" rel="noreferrer">GitHub</a> 上。</p>
-        </section>
-      </div>
-
-      <aside aria-label="原图">
-        <div class="trouble" role="alert"></div>
-        <header>
-          <b id="name"></b>
-          <button type="button" id="change">换一张</button>
-        </header>
+      <div class="scene">
         <div class="frame">
           <div class="photo" role="group" aria-label="原图。按回车放一个圈，再用方向键挪">
             <canvas></canvas>
             <div class="ring" tabindex="0" role="group" aria-label="圈住的地方。方向键挪，加号减号改大小，方括号转，Delete 去掉" hidden><i class="dot"></i></div>
           </div>
-          <div class="drop">
-            <b>把图拖到这里</b>
-            <button type="button" id="choose">选图片</button>
-            <span>也可以按 Ctrl+V 粘贴</span>
-          </div>
         </div>
-        <div class="tell">
-          <p id="told" role="status"></p>
-          <progress id="finding" aria-label="正在找"></progress>
-          <div class="tools">
-            <button type="button" id="nobody">没有人物</button>
-            <button type="button" id="both">两个人一起摆</button>
-            <button type="button" id="turn">转 90 度</button>
-            <button type="button" id="flip">左右翻转</button>
-            <label><input type="checkbox" id="not-face" />圈的不是脸</label>
-            <button type="button" class="plain" id="unmark">去掉圆圈</button>
-          </div>
-        </div>
-        <footer><button type="button" class="go" id="save">导出图片</button></footer>
-      </aside>
+      </div>
+
+      <div class="column">
+        <header class="name"><h1>输入法壁纸</h1><button type="button" class="link" id="to-wall"></button></header>
+        <section class="stage" aria-label="打字时的样子">
+          <div class="try" role="group" aria-label="换个词看看"><span>试打</span></div>
+          <div class="typed"><p></p><p><u></u><i></i></p></div>
+          <div class="hero"></div>
+          <p class="say"><span role="status"></span><small></small><button type="button" class="link" id="still">恢复自动</button><button type="button" class="link" id="undo" title="Ctrl+Z">撤销</button></p>
+        </section>
+
+        <section class="start">
+          <p class="ways"><button type="button" class="go" id="choose">选图片</button><span id="or">也可以拖进来，或者按 Ctrl+V 粘贴。一次放很多张也行。</span></p>
+          <p class="note">手机壁纸、电脑壁纸、头像都行。图里的人会缩到候选框右边，四周化进底色。<br />图只在这台电脑上处理，不上传。</p>
+        </section>
+
+        <section class="looks" role="radiogroup" aria-label="样子，按数字键也能换"></section>
+        <section class="tune" aria-label="微调">
+          <label>大小<input type="range" id="size" min="-1.3" max="1.6" step="0.01" /></label>
+          <label>左右<input type="range" id="right" min="-700" max="700" step="2" /></label>
+          <label>淡入<input type="range" id="fade" min="0" max="2000" step="5" /></label>
+          <div class="tones" role="group" aria-label="底色"><span>底色</span><div class="swatches"></div></div>
+        </section>
+        <section class="ime" aria-label="你的输入法">
+          <span>照你的输入法选：</span>
+          <label>高度<select id="tier">
+            <option value="small">小</option>
+            <option value="medium">中</option>
+            <option value="large">大</option>
+            <option value="xlarge">特大</option>
+          </select></label>
+          <label>字号<select id="font-size">
+            <option>14</option>
+            <option>16</option>
+            <option>18</option>
+            <option>20</option>
+          </select></label>
+          <label>每页<select id="per-page">
+            <option value="3">3 个</option>
+            <option value="4">4 个</option>
+            <option value="5">5 个</option>
+            <option value="6">6 个</option>
+            <option value="7">7 个</option>
+            <option value="8">8 个</option>
+            <option value="9">9 个</option>
+          </select></label>
+          <small>选错了，字会压在图上。</small>
+        </section>
+        <section class="end"><button type="button" class="go" id="save">导出图片</button></section>
+        <footer>个人做的小工具，和微软没有关系。代码在 <a class="link" href="https://github.com/WeiGuang-2099/ime-wallpaper" target="_blank" rel="noreferrer">GitHub</a> 上，按 AGPL-3.0 开源。</footer>
+
+        <section class="steps" aria-label="怎么用上" tabindex="-1">
+          <h2>导出好了，还差几步</h2>
+          <ol>
+            <li><span id="keep"></span>图没了，背景也就没了。</li>
+            <li><a href="ms-settings:personalization-textinput" class="link">打开系统的“文本输入”设置</a>，点“编辑自定义主题”。第一次用是“添加自定义主题”，动手前先截个图，记下现在用的是哪个主题。</li>
+            <li>在“候选窗口(简体中文)”下面照着选，再保存：
+              <dl>
+                <div><dt>背景图片</dt><dd id="which"></dd></div>
+                <div><dt>选择契合度</dt><dd>填充</dd></div>
+                <div><dt>图像亮度</dt><dd>不用动</dd></div>
+                <div><dt>建议文本颜色</dt><dd id="text-colour"></dd></div>
+              </dl>
+            </li>
+          </ol>
+          <p>打字时没变化的话，多半是开着“使用以前版本的微软拼音”，关掉它。</p>
+          <button type="button" class="go" id="again"></button>
+        </section>
+      </div>
+
+      <div class="bar">
+        <span id="told" role="status"></span>
+        <button type="button" id="see-all">看整张图</button>
+        <button type="button" id="change">换一张</button>
+        <button type="button" id="many">一次放很多张</button>
+      </div>
+      <div class="tools">
+        <p id="tell"></p>
+        <button type="button" id="both">两个人一起摆</button>
+        <button type="button" id="turn">转 90 度</button>
+        <button type="button" id="flip">左右翻转</button>
+        <label><input type="checkbox" id="not-face" />圈的不是脸</label>
+        <button type="button" id="unmark">去掉圆圈</button>
+        <button type="button" class="go" id="nobody">没有人物，就这样</button>
+        <button type="button" class="go" id="seen">好了</button>
+      </div>
+
+      <section class="wall" aria-label="放进来的图">
+        <header>
+          <p id="said" role="status"></p>
+          <button type="button" class="link" id="put-back" title="Ctrl+Z">撤销</button>
+          <button type="button" class="link" id="stop">停下</button>
+          <button type="button" class="go" id="save-all">全部导出</button>
+          <button type="button" class="link" id="add">再加几张</button>
+        </header>
+        <div class="tiles"></div>
+      </section>
+
+      <div class="trouble" role="alert"></div>
     </main>
     <input type="file" id="file-input" accept="image/*,.heic,.heif" hidden />
   </body>

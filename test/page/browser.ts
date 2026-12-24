@@ -24,15 +24,18 @@ export type Point = readonly [x: number, y: number];
 type Reply = { id?: number; method?: string; result?: any; error?: { message: string }; params?: any };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-const KEYS: Record<string, number> = { Tab: 9, Enter: 13, ' ': 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46 };
+const KEYS: Record<string, number> = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46 };
 
 export class Page {
   /** 网页自己报的错。 */
   readonly errors: string[] = [];
+  /** 关网页、换网页以前，它拦着问了几次。都当用户说要走。 */
+  asked = 0;
   readonly #waiting = new Map<number, (reply: Reply) => void>();
   readonly #socket: WebSocket;
   readonly #close: () => Promise<void>;
   #last = 0;
+  #chooserOpened?: (chooser: { mode: string; backendNodeId: number }) => void;
 
   private constructor(socket: WebSocket, close: () => Promise<void>) {
     this.#socket = socket;
@@ -41,6 +44,11 @@ export class Page {
       const reply = JSON.parse(String(data)) as Reply;
       if (reply.id !== undefined) this.#waiting.get(reply.id)?.(reply);
       else if (reply.method === 'Runtime.exceptionThrown') this.errors.push(reply.params.exceptionDetails.exception?.description ?? reply.params.exceptionDetails.text);
+      else if (reply.method === 'Page.fileChooserOpened') this.#chooserOpened?.(reply.params);
+      else if (reply.method === 'Page.javascriptDialogOpening') {
+        this.asked++;
+        void this.send('Page.handleJavaScriptDialog', { accept: true });
+      }
     };
   }
 
@@ -70,6 +78,7 @@ export class Page {
       const page = new Page(socket, close);
       await page.send('Page.enable');
       await page.send('Runtime.enable');
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); // 图不用滑过去，直接到位
       await page.resize(width, height);
       await page.open(url);
       return page;
@@ -163,11 +172,26 @@ export class Page {
     }
   }
 
-  /** 把硬盘上的文件拖进来，和从资源管理器里拖一样。 */
-  async dropFiles(files: readonly string[], where = 'aside'): Promise<void> {
-    const [x, y] = await this.middle(where);
-    const data = { items: [], files, dragOperationsMask: 1 };
-    for (const type of ['dragEnter', 'dragOver', 'drop']) await this.send('Input.dispatchDragEvent', { type, x, y, data });
+  async undo(): Promise<void> {
+    for (const type of ['keyDown', 'keyUp']) await this.send('Input.dispatchKeyEvent', { type, key: 'z', windowsVirtualKeyCode: 90, modifiers: 2 });
+  }
+
+  /** 点一个按钮，在打开的窗口里选这几个文件。返回的是那个窗口能不能一次选很多个。 */
+  async choose(button: string, files: readonly string[]): Promise<boolean> {
+    await this.send('Page.setInterceptFileChooserDialog', { enabled: true });
+    const opened = new Promise<{ mode: string; backendNodeId: number }>((resolve) => (this.#chooserOpened = resolve));
+    await this.click(button);
+    const { mode, backendNodeId } = await opened;
+    await this.send('DOM.setFileInputFiles', { files, backendNodeId });
+    return mode === 'selectMultiple';
+  }
+
+  /** 把硬盘上的文件拖进来，和从资源管理器里拖一样。held 在松手以前做。 */
+  async dropFiles(files: readonly string[], held?: () => Promise<unknown>): Promise<void> {
+    const where = { x: 300, y: 200, data: { items: [], files, dragOperationsMask: 1 } };
+    for (const type of ['dragEnter', 'dragOver']) await this.send('Input.dispatchDragEvent', { type, ...where });
+    await held?.();
+    await this.send('Input.dispatchDragEvent', { type: 'drop', ...where });
   }
 
   async screenshot(): Promise<Buffer> {

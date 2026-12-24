@@ -1,18 +1,35 @@
-// 存成 PNG，放进浏览器的下载文件夹。
+// 存成文件，放进浏览器的下载文件夹。
 import type { Raster } from '../core/resample.ts';
-import { putPixels } from './dom.ts';
 
-/** 照原图的名字起名，Windows 不让用的符号换成空格。 */
-export const nameFor = (picture: string) => `${picture.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, ' ')}-候选框背景.png`;
+/** 照原图的名字起名，Windows 不让用的符号换成空格。配白字的写在名字里，过后再用也知道字要选哪种颜色。 */
+export const nameFor = (picture: string, whiteText: boolean) => `${picture.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, ' ')}-候选框背景${whiteText ? '-白字' : ''}.png`;
 
-/** 内存不够、存不了就返回 false。 */
-export async function savePng(picture: Raster, name: string): Promise<boolean> {
-  const file = await new Promise<Blob | null>((resolve) => putPixels(picture).toBlob(resolve, 'image/png'));
-  if (!file) return false;
+/** 重名的后面加上 (2)、(3)。 */
+export function withoutRepeats(names: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return names.map((name) => {
+    let own = name;
+    for (let n = 2; seen.has(own.toLowerCase()); n++) own = name.replace(/(\.[^.]*)?$/, ` (${n})$1`); // Windows 不分大小写
+    seen.add(own.toLowerCase());
+    return own;
+  });
+}
+
+/** 内存不够、存不了就没有。 */
+export async function toPng({ data, width, height }: Raster): Promise<Blob | undefined> {
+  try {
+    const canvas = new OffscreenCanvas(width, height);
+    canvas.getContext('2d')!.putImageData(new ImageData(data as Uint8ClampedArray<ArrayBuffer>, width, height), 0, 0);
+    return await canvas.convertToBlob({ type: 'image/png' });
+  } catch {
+    return undefined;
+  }
+}
+
+export function download(file: Blob, name: string): void {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(file);
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-  return true;
 }

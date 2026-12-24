@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import { analyse } from '../src/core/analyse.ts';
 import { makeRecipe } from '../src/core/recipe.ts';
 import { bodyAround, wholeBody, type Head } from '../src/core/subject.ts';
-import { looksFor, noteFor, othersThan, ringOf, subjectFor, usualLook, type Circled, type Recognised } from '../src/ui/looks.ts';
-import { fadeFrom, moveBy, spanOf, STILL, stretch, zoomTo, type Nudge } from '../src/ui/nudge.ts';
+import { keyOf, looksFor, nameOf, othersThan, ringOf, shapesFor, subjectFor, usualShape, type Circled, type Recognised } from '../src/ui/looks.ts';
+import { moveBy, spanOf, STILL, zoomTo, type Nudge } from '../src/ui/nudge.ts';
 import { lengthsOf, SAMPLES, wordsOf } from '../src/ui/samples.ts';
-import { nameFor } from '../src/ui/save.ts';
+import { nameFor, withoutRepeats } from '../src/ui/save.ts';
 import { sayClarity, unclearWords } from '../src/ui/say.ts';
 import { checkedSettings } from '../src/ui/settings.ts';
 import { troubleWith } from '../src/ui/trouble.ts';
@@ -16,10 +16,14 @@ import { sky, withPerson } from './pictures.ts';
 const mark = (radius: number, y = 0.2, more: Partial<Circled> = {}): Circled => ({ circle: { x: 0.5, y, radius }, face: true, tilt: 0, ...more });
 const about = (actual: number, expected: number, by = 1e-6) => assert.ok(Math.abs(actual - expected) <= by, `${actual} 应该是 ${expected}`);
 
+test('每种摆法都有浅底和深底，浅的一排在前面', () => {
+  assert.deepEqual(looksFor(undefined).map(keyOf), ['subject-light', 'whole-light', 'subject-dark', 'whole-dark']);
+  assert.deepEqual(looksFor(mark(0.05)).map(keyOf), ['subject-light', 'body-light', 'whole-light', 'subject-dark', 'body-dark', 'whole-dark']);
+});
+
 test('头小、下面露得出身子才有"露全身"；圈的不是脸、头太大、头歪得厉害都没有', () => {
-  assert.deepEqual(looksFor(undefined), ['light', 'dark', 'whole']);
-  assert.ok(looksFor(mark(0.05)).includes('body'));
-  for (const without of [mark(0.05, 0.2, { face: false }), mark(0.12), mark(0.05, 0.9), mark(0.05, 0.2, { tilt: 45 })]) assert.deepEqual(looksFor(without), ['light', 'dark', 'whole']);
+  assert.deepEqual(shapesFor(mark(0.05)), ['subject', 'body', 'whole']);
+  for (const without of [undefined, mark(0.05, 0.2, { face: false }), mark(0.12), mark(0.05, 0.9), mark(0.05, 0.2, { tilt: 45 })]) assert.deepEqual(shapesFor(without), ['subject', 'whole']);
 });
 
 test('没圈的时候当风景，圈了脸按脸摆，圈的不是脸就把圆心摆在正中间', () => {
@@ -51,13 +55,13 @@ test('自动认到的，直接照量出来的数摆；太小的人本来就露�
   assert.equal(by('whole', thing).kind, 'whole');
 });
 
-test('自动认到的有哪几种样子，自动选哪一种', () => {
+test('自动认到的有哪几种摆法，自动选哪一种', () => {
   const small = headAt(0.5, 0.1, 0.1);
-  assert.ok(looksFor(alone(small)).includes('body'));
-  assert.ok(looksFor(tiny(headAt(0.5, 0.9, 0.03))).includes('body'), '太小的人一定能露身子');
-  for (const without of [alone(headAt(0.5, 0.1, 0.3)), alone(headAt(0.5, 0.8, 0.1)), pair, thing, scene]) assert.deepEqual(looksFor(without), ['light', 'dark', 'whole']);
-  assert.equal(usualLook(tiny(small), 'dark'), 'body');
-  for (const as of [alone(small), pair, thing, scene, mark(0.05), undefined]) assert.equal(usualLook(as, 'dark'), 'dark');
+  assert.ok(shapesFor(alone(small)).includes('body'));
+  assert.ok(shapesFor(tiny(headAt(0.5, 0.9, 0.03))).includes('body'), '太小的人一定能露身子');
+  for (const without of [alone(headAt(0.5, 0.1, 0.3)), alone(headAt(0.5, 0.8, 0.1)), pair, thing, scene]) assert.deepEqual(shapesFor(without), ['subject', 'whole']);
+  assert.equal(usualShape(tiny(small)), 'body');
+  for (const as of [alone(small), pair, thing, scene, mark(0.05), undefined]) assert.equal(usualShape(as), 'subject');
 });
 
 test('认到的画在原图上：头和东西有圈，风景没有；摆整个图案时，东西也不圈', () => {
@@ -81,10 +85,13 @@ test('没圈住的人画虚线圈，圈挪到谁头上，谁的虚线圈就没�
   assert.deepEqual(which(undefined), [0, 1, 2]);
 });
 
-test('名字下面的小字只在自动选中的那一种写"自动选的"', () => {
-  assert.deepEqual(['light', 'dark', 'body', 'whole'].map((look) => noteFor(look as 'light', 'light')), ['自动选的', '配白字', '', '有字的图用这个']);
-  assert.equal(noteFor('dark', 'dark'), '自动选的，配白字');
-  assert.equal(noteFor('light', 'dark'), '');
+test('选项上写的字，说的是摆进去的是什么', () => {
+  const names = (as: Parameters<typeof nameOf>[1], cutout = false) => shapesFor(as).map((shape) => nameOf(shape, as, cutout));
+  assert.deepEqual(names(alone(headAt(0.5))), ['头像', '全身', '整张']);
+  assert.deepEqual(names(mark(0.12)), ['头像', '整张']);
+  for (const as of [thing, mark(0.12, 0.2, { face: false })]) assert.deepEqual(names(as), ['圈住的', '整张']);
+  for (const as of [scene, undefined]) assert.deepEqual(names(as), ['局部', '整张']);
+  for (const as of [thing, scene, undefined]) assert.deepEqual(names(as, true), ['图案', '整张'], '没有底的图，摆的是整个图案');
 });
 
 const { picture, head } = withPerson(sky(500, 900, [90, 150, 230], [230, 220, 210]), { x: 250, y: 300, radius: 80 });
@@ -102,13 +109,6 @@ test('放大缩小时，主体的中间留在原地，再大再小也有个限�
   assert.equal(zoomTo(recipe, STILL, 0).zoom, 0.4);
 });
 
-test('拉主体的一头，那一头跟着鼠标走，另一头对称', () => {
-  const start = spanOf(recipe, STILL);
-  const after = spanOf(recipe, stretch(recipe, STILL, 60));
-  about(after.right, start.right + 60);
-  about(after.left, start.left - 60);
-});
-
 test('往旁边拖多少就挪多少，但主体挪不出画布，图也不会从候选框里跑掉', () => {
   about(middle(moveBy(recipe, STILL, -300, 0, picture.height)), middle(STILL) - 300);
   about(middle(moveBy(recipe, STILL, -9999, 0, picture.height)), 200);
@@ -118,12 +118,6 @@ test('往旁边拖多少就挪多少，但主体挪不出画布，图也不会�
     const top = toY - fromY * scale + moveBy(recipe, STILL, 0, down, picture.height).down;
     assert.ok(top < 2183 / 2 && top + picture.height * scale > 2183 / 2, `图在 ${top} 到 ${top + picture.height * scale}`);
   }
-});
-
-test('淡出的起点拖到哪儿就从哪儿开始，不会拖过头', () => {
-  const { left } = recipe.placement;
-  about(fadeFrom(recipe, STILL, left - 400).fade ?? 0, 370);
-  assert.equal(fadeFrom(recipe, STILL, 2999).fade, 0);
 });
 
 test('看不清时说清楚是第几个词，该怎么办；整句的最后一个词只提醒', () => {
@@ -166,7 +160,8 @@ test('试打的句子：拼音前面正好九个字，候选够九个，"你好"
   assert.equal(wordsOf('hello', 3).length, 3);
 });
 
-test('导出的名字跟着原图走，不留 Windows 不让用的符号', () => {
-  assert.equal(nameFor('海边.的 人.jpg'), '海边.的 人-候选框背景.png');
-  assert.equal(nameFor('a:b?.png'), 'a b -候选框背景.png');
+test('导出的名字跟着原图走，不留 Windows 不让用的符号；配白字的写出来，重名的加上号码', () => {
+  assert.equal(nameFor('海边.的 人.jpg', false), '海边.的 人-候选框背景.png');
+  assert.equal(nameFor('a:b?.png', true), 'a b -候选框背景-白字.png');
+  assert.deepEqual(withoutRepeats(['a.png', 'b.png', 'A.png', 'a.png', 'a (2).png']), ['a.png', 'b.png', 'A (2).png', 'a (3).png', 'a (2) (2).png']);
 });

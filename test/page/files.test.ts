@@ -1,7 +1,6 @@
 // 打包好的网页，在真的浏览器里点一遍：放图、导出、打不开的图、设置。没装 Edge 或 Chrome 的电脑上跳过。
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
 import { analyse } from '../../src/core/analyse.ts';
 import { makeRecipe } from '../../src/core/recipe.ts';
@@ -18,32 +17,44 @@ describe('放图和导出', { skip: noBrowser }, () => {
   });
   after(() => s?.close());
 
-  test('拖进一张图，几种样子都画好了，先当风景，再问有没有人', async () => {
+  test('还没放图时，候选框里已经摆着一只猫，打的字就是要做的事', async () => {
+    await s.open();
+    assert.equal(await s.phase(), 'empty');
+    assert.equal(await s.text('.hero .word'), '拖进来');
+    const colours = await s.page.read<number>(`((c) => new Set(new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer)).size)(document.querySelector('.hero .pic canvas'))`);
+    assert.ok(colours > 1000, `猫画出来了：${colours} 种颜色`);
+    for (const hidden of ['.looks', '.tune', '#save', '#undo', '.bar', '.wall']) assert.equal(await s.visible(hidden), false, hidden);
+  });
+
+  test('拖进一张图，几种样子都画好了，先当风景，整张摆出来问有没有人', async () => {
     await s.open('人.png');
     assert.equal(await s.phase(), 'asking');
-    assert.deepEqual(await s.page.read(`[...document.querySelectorAll('.look:not([hidden]) .pick input')].map((e) => e.value)`), ['light', 'dark', 'whole']);
-    assert.match(await s.text('#told'), /图里有人物吗/);
-    assert.match(await s.text('.say'), /先当风景摆了一版。字和按钮都看得清/);
-    const colours = await s.page.read<number[]>(`[...document.querySelectorAll('.look:not([hidden]) .pic canvas, .others .pic canvas')].map((c) => new Set(new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer)).size)`);
-    assert.equal(colours.length, 6);
-    assert.ok(colours.every((n) => n > 200), `每个候选框里都该有图：${colours}`);
+    assert.equal(await s.page.read(`document.title`), '人.png - 输入法壁纸');
+    assert.match(await s.text('#tell'), /^图里有人物的话，在头的中间按住往外拉/);
+    assert.match(await s.text('.say span'), /^字和按钮都看得清/);
+    await s.page.click('#nobody');
+    await s.still();
+    assert.equal(await s.phase(), 'ready');
+    assert.deepEqual(await s.looks(), ['subject-light', 'whole-light', 'subject-dark', 'whole-dark']);
+    const colours = await s.page.read<number[]>(`[...document.querySelectorAll('.chip canvas, .hero .pic canvas')].map((c) => new Set(new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer)).size)`);
+    assert.equal(colours.length, 5);
+    assert.ok(colours.every((n) => n > 200), `每一种都该有图：${colours}`);
   });
 
   test('导出的是整张成品，和直接算出来的一样；照着步骤的字色也对', async () => {
     await s.open('人.png');
     await s.circleHead();
     const circle = await s.ring();
-    await s.page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: s.folder });
+    await s.page.click('#seen');
+    await s.still();
     await s.page.click('#save');
-    await s.page.press('2'); // 存好以前按什么都不算
+    await s.page.press('3'); // 存好以前按什么都不算
     await s.page.until(`document.querySelector('main').dataset.phase === 'exported'`);
-    assert.equal(await s.chosen(), 'light');
-    const file = await s.text('#file');
-    assert.equal(file, '人-候选框背景.png');
+    assert.equal(await s.chosen(), 'subject-light');
+    assert.equal(await s.text('#keep b'), '人-候选框背景.png');
     assert.equal(await s.text('#text-colour'), '黑色');
-    while (!existsSync(s.file(file))) await new Promise((resolve) => setTimeout(resolve, 20));
 
-    const saved = decodePng(await readFile(s.file(file)));
+    const saved = decodePng(await s.saved('人-候选框背景.png'));
     assert.deepEqual([saved.width, saved.height], [3000, 2183]);
     const analysis = analyse(PERSON);
     const recipe = makeRecipe(PERSON, analysis, circledFace(circle, PERSON.width / PERSON.height), { tier: 'medium', fontSize: 16, perPage: 7 });
@@ -52,8 +63,14 @@ describe('放图和导出', { skip: noBrowser }, () => {
     for (let i = 0; i < expected.length; i++) worst = Math.max(worst, Math.abs(expected[i] - saved.data[i]));
     assert.ok(worst <= 1, `最多差 ${worst}`);
 
-    await s.page.click('#back');
+    await s.page.click('#again');
     assert.equal(await s.phase(), 'ready');
+    await s.page.press('3');
+    await s.still();
+    await s.page.click('#save');
+    await s.page.until(`document.querySelector('main').dataset.phase === 'exported'`);
+    assert.equal(await s.text('#text-colour'), '白色');
+    await s.saved('人-候选框背景-白字.png');
   });
 
   test('打不开的说清楚，原来那张还在；接着做别的，就不再提了', async () => {
@@ -65,22 +82,34 @@ describe('放图和导出', { skip: noBrowser }, () => {
     for (const [name, says] of [['说明.txt', '不是图片'], ['照片.heic', 'HEIC'], ['全透明.png', '是全透明的'], ['文件夹', '这是一个文件夹']]) {
       await s.page.dropFiles([s.file(name)]);
       await s.page.until(`document.querySelector('.trouble').textContent.includes('${says}')`);
-      assert.equal(await s.text('#name'), '人.png');
+      assert.match(await s.page.read(`document.title`), /^人\.png/);
     }
     await s.page.press('2');
+    assert.equal(await s.text('.trouble'), '');
+
+    await s.open();
+    await s.page.dropFiles([s.file('说明.txt')]);
+    await s.page.until(`document.querySelector('.start .trouble').textContent.includes('不是图片')`);
+    assert.equal(await s.phase(), 'empty');
+    await s.page.dropFiles([s.file('人.png')]);
+    await s.shows('人.png');
     assert.equal(await s.text('.trouble'), '');
   });
 
   test('选文件、粘贴也能放图；说了没有人物，再圈就不当脸', async () => {
     await s.open();
-    const { root } = await s.page.send('DOM.getDocument');
-    const { nodeId } = await s.page.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#file-input' });
-    await s.page.send('DOM.setFileInputFiles', { nodeId, files: [s.file('人.png')] });
-    await s.page.until(`document.querySelector('#name').textContent === '人.png'`);
+    assert.equal(await s.page.choose('#choose', [s.file('人.png')]), true, '一次能选很多张');
+    await s.shows('人.png');
     await s.page.click('#nobody');
     assert.equal(await s.phase(), 'ready');
+    await s.still();
+    await s.page.click('#see-all');
     await s.circleHead();
     assert.equal(await s.page.read(`document.querySelector('#not-face').checked`), true);
+    await s.page.press('Escape');
+    await s.put('换的.png', PERSON);
+    assert.equal(await s.page.choose('#change', [s.file('换的.png')]), false, '换一张只能选一张');
+    await s.shows('换的.png');
 
     await s.page.read(`(async () => {
       const canvas = Object.assign(document.createElement('canvas'), { width: 300, height: 200 });
@@ -89,14 +118,24 @@ describe('放图和导出', { skip: noBrowser }, () => {
       clipboardData.items.add(new File([await new Promise((done) => canvas.toBlob(done))], 'image.png', { type: 'image/png' }));
       document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true }));
     })()`);
-    await s.page.until(`document.querySelector('#name').textContent === '粘贴的图片'`);
+    await s.shows('粘贴的图片');
     assert.equal(await s.phase(), 'asking');
+
+    // 从别的网页上拖图过来，还带着网址和一段网页，也只算一张
+    await s.page.read(`(() => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add('https://example.com/a.png', 'text/uri-list');
+      dataTransfer.items.add('<img src="https://example.com/a.png">', 'text/html');
+      dataTransfer.items.add(new File(['图'], 'a.png', { type: 'image/png' }));
+      document.body.dispatchEvent(new DragEvent('dragover', { dataTransfer, bubbles: true, cancelable: true }));
+    })()`);
+    assert.equal(await s.page.read(`document.querySelector('main').dataset.drop`), '松手就用这张');
   });
 
   test('输入法设置改了就重新摆，下次打开还记得', async () => {
     await s.open('人.png');
     await s.page.read(`((select) => { select.value = '3'; select.dispatchEvent(new Event('change')); })(document.querySelector('#per-page'))`);
-    assert.equal(await s.page.read(`document.querySelectorAll('.look.on .word').length`), 3);
+    assert.equal(await s.page.read(`document.querySelectorAll('.hero .word').length`), 3);
     await s.open();
     assert.equal(await s.page.read(`document.querySelector('#per-page').value`), '3');
     await s.page.read(`localStorage.clear()`);
@@ -114,6 +153,7 @@ describe('放图和导出', { skip: noBrowser }, () => {
     for (const [name, raster] of Object.entries(odd)) await s.put(name, raster);
     await s.open(...Object.keys(odd));
     assert.equal(await s.text('.trouble'), '');
-    assert.match(await s.text('.say'), /先按整个图案摆了一版/);
+    assert.equal(await s.text('.chip .t'), '图案');
+    assert.equal(await s.visible('#fade'), false, '没有底的图，不用淡入');
   });
 });
