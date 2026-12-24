@@ -10,8 +10,8 @@ import { subjectFor, type Mark, type Ring, type Shape } from './looks.ts';
 /** 平时把图缩到最长边不超过这么多。圈的东西很小时多留一些，免得放大了糊，但也不超过 MOST。 */
 const USUAL = 2600;
 const MOST = 6000;
-/** 圈的东西至少要有这么高，像素。候选框很宽、屏幕又很密的时候，头在屏幕上也就这么高。 */
-const ENOUGH = 150;
+/** 圈的东西至少要有这么高，像素。候选框很宽、屏幕又很密的时候，头在屏幕上也就这么高。露全身时头小得多。 */
+const ENOUGH: Readonly<Record<Shape, number>> = { subject: 150, body: 40, whole: 0 };
 
 export interface Session {
   readonly picture: Raster;
@@ -21,12 +21,13 @@ export interface Session {
   recipes(shape: Shape, mark: Mark | undefined, settings: WindowSettings): Recipes;
   turn(): void;
   flip(): void;
-  /** 圈的东西太小，就从原来的大图里重新取一次。图变了返回 true。 */
-  sharpen(ring: Ring): boolean;
+  /** 圈的东西太小，按这种摆法会糊，就从原来的大图里重新取一次。图变了返回 true。 */
+  sharpen(ring: Ring, shape: Shape): boolean;
   close(): void;
 }
 
-export function openSession(source: ImageBitmap): Session {
+/** 像素一读出来就交给 read，那边可以先忙起来，不用等这边把颜色这些都量好。 */
+export function openSession(source: ImageBitmap, read?: (picture: Raster) => void): Session {
   const longest = Math.max(source.width, source.height);
   let limit = Math.min(longest, USUAL);
   let turns = 0;
@@ -48,9 +49,11 @@ export function openSession(source: ImageBitmap): Session {
     let next = readPicture(source, limit);
     if (flipped) next = mirror(next);
     for (let i = 0; i < turns; i++) next = turnRight(next);
-    take(next);
+    return next;
   };
-  load();
+  const first = load();
+  read?.(first);
+  take(first);
 
   return {
     get picture() {
@@ -79,12 +82,12 @@ export function openSession(source: ImageBitmap): Session {
       turns = (4 - turns) % 4;
       take(mirror(picture));
     },
-    sharpen({ circle }) {
+    sharpen({ circle }, shape) {
       const high = 2 * circle.radius * picture.height;
-      const wanted = Math.min(longest, MOST, Math.ceil((limit * ENOUGH) / Math.max(high, 1)));
-      if (high >= ENOUGH || wanted < limit * 1.05) return false;
+      const wanted = Math.min(longest, MOST, Math.ceil((limit * ENOUGH[shape]) / Math.max(high, 1)));
+      if (high >= ENOUGH[shape] || wanted < limit * 1.05) return false;
       limit = wanted;
-      load();
+      take(load());
       return true;
     },
     close: () => source.close(),

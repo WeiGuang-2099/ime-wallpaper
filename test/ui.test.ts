@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { analyse } from '../src/core/analyse.ts';
 import { makeRecipe } from '../src/core/recipe.ts';
-import { looksFor, noteFor, subjectFor, type Mark } from '../src/ui/looks.ts';
+import { bodyAround, wholeBody, type Head } from '../src/core/subject.ts';
+import { looksFor, noteFor, othersThan, ringOf, subjectFor, usualLook, type Circled, type Recognised } from '../src/ui/looks.ts';
 import { fadeFrom, moveBy, spanOf, STILL, stretch, zoomTo, type Nudge } from '../src/ui/nudge.ts';
 import { lengthsOf, SAMPLES, wordsOf } from '../src/ui/samples.ts';
 import { nameFor } from '../src/ui/save.ts';
@@ -12,7 +13,7 @@ import { checkedSettings } from '../src/ui/settings.ts';
 import { troubleWith } from '../src/ui/trouble.ts';
 import { sky, withPerson } from './pictures.ts';
 
-const mark = (radius: number, y = 0.2, more: Partial<Mark> = {}): Mark => ({ circle: { x: 0.5, y, radius }, face: true, tilt: 0, ...more });
+const mark = (radius: number, y = 0.2, more: Partial<Circled> = {}): Circled => ({ circle: { x: 0.5, y, radius }, face: true, tilt: 0, ...more });
 const about = (actual: number, expected: number, by = 1e-6) => assert.ok(Math.abs(actual - expected) <= by, `${actual} 应该是 ${expected}`);
 
 test('头小、下面露得出身子才有"露全身"；圈的不是脸、头太大、头歪得厉害都没有', () => {
@@ -30,6 +31,54 @@ test('没圈的时候当风景，圈了脸按脸摆，圈的不是脸就把圆�
   assert.equal(subjectFor('subject', mark(0.1, 0.2, { face: false }), 0.5, focus).kind, 'marked');
   assert.equal(subjectFor('body', mark(0.05), 0.5, focus).kind, 'marked');
   assert.equal(subjectFor('whole', mark(0.1), 0.5, focus).kind, 'whole');
+});
+
+const headAt = (x: number, top = 0.1, high = 0.1): Head => ({ x, top, eyes: top + 0.6 * high, chin: top + high, halfWidth: high / 2 });
+const alone = (head: Head): Recognised => ({ subject: { kind: 'head', heads: [head] }, head });
+const tiny = (head: Head): Recognised => ({ subject: { kind: 'figure', circle: bodyAround(head) }, head });
+const pair: Recognised = { subject: { kind: 'head', heads: [headAt(0.4), headAt(0.6)] }, head: headAt(0.4) };
+const thing: Recognised = { subject: { kind: 'thing', circle: { x: 0.7, y: 0.3, radius: 0.1 } } };
+const scene: Recognised = { subject: { kind: 'scene', focus: { x: 0.2, y: 0.4 } } };
+
+test('自动认到的，直接照量出来的数摆；太小的人本来就露身子，也可以改成只看头', () => {
+  const focus = { x: 0.3, y: 0.6 };
+  const head = headAt(0.4);
+  const by = (shape: 'subject' | 'body' | 'whole', mark: Recognised) => subjectFor(shape, mark, 0.7, focus);
+  for (const as of [alone(head), pair, thing, scene]) assert.equal(by('subject', as), as.subject);
+  assert.deepEqual(by('body', alone(head)), wholeBody(head));
+  assert.deepEqual(by('body', tiny(head)), tiny(head).subject);
+  assert.deepEqual(by('subject', tiny(head)), alone(head).subject);
+  assert.equal(by('whole', thing).kind, 'whole');
+});
+
+test('自动认到的有哪几种样子，自动选哪一种', () => {
+  const small = headAt(0.5, 0.1, 0.1);
+  assert.ok(looksFor(alone(small)).includes('body'));
+  assert.ok(looksFor(tiny(headAt(0.5, 0.9, 0.03))).includes('body'), '太小的人一定能露身子');
+  for (const without of [alone(headAt(0.5, 0.1, 0.3)), alone(headAt(0.5, 0.8, 0.1)), pair, thing, scene]) assert.deepEqual(looksFor(without), ['light', 'dark', 'whole']);
+  assert.equal(usualLook(tiny(small), 'dark'), 'body');
+  for (const as of [alone(small), pair, thing, scene, mark(0.05), undefined]) assert.equal(usualLook(as, 'dark'), 'dark');
+});
+
+test('认到的画在原图上：头和东西有圈，风景没有；摆整个图案时，东西也不圈', () => {
+  const ring = ringOf(alone(headAt(0.4)), false);
+  assert.ok(ring);
+  assert.deepEqual([ring.circle.x, ring.tilt], [0.4, 0]);
+  about(ring.circle.y, 0.15);
+  about(ring.circle.radius, 0.05);
+  assert.deepEqual(ringOf(thing, false), { circle: { x: 0.7, y: 0.3, radius: 0.1 }, tilt: 0 });
+  assert.equal(ringOf(thing, true), undefined);
+  assert.equal(ringOf(scene, false), undefined);
+  assert.ok(ringOf(tiny(headAt(0.4)), true));
+});
+
+test('没圈住的人画虚线圈，圈挪到谁头上，谁的虚线圈就没了', () => {
+  const people = [0.2, 0.5, 0.8].map((x) => ({ head: headAt(x), alone: alone(headAt(x)).subject }));
+  const which = (x: number | undefined) => othersThan(x === undefined ? undefined : { circle: { x, y: 0.15, radius: 0.05 }, tilt: 0 }, people, 1).map((other) => other.which);
+  assert.deepEqual(which(0.2), [1, 2]);
+  assert.deepEqual(which(0.51), [0, 2]);
+  assert.deepEqual(which(0.65), [0, 1, 2]);
+  assert.deepEqual(which(undefined), [0, 1, 2]);
 });
 
 test('名字下面的小字只在自动选中的那一种写"自动选的"', () => {
