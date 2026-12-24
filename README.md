@@ -1,103 +1,61 @@
-# 输入法壁纸（ime-wallpaper）
+# 输入法壁纸
 
-把任意一张图，主要是手机壁纸，做成 Windows 11 自带微软拼音候选框的背景图。
+把图片做成 Windows 11 微软拼音候选框的背景图。
 
-放进一张图，它会自己找到图里的头，缩小了放到候选字和按钮之间的空位，背景淡进一种取自原图的底色。没找对，在原图上圈一下就好。工具会检查每个字和按钮看不看得清。做好的图导出成 PNG，到系统设置里选上就能用。
+| 原图 | 候选框 |
+| :---: | :---: |
+| <img src="examples/girl-from.webp" width="84" alt="戴珍珠耳环的少女"> | <img src="examples/girl.webp" width="634" alt="深色底的候选框，少女的头在候选字右边"> |
+| <img src="examples/wanderer-from.webp" width="94" alt="雾海上的旅人"> | <img src="examples/wanderer.webp" width="634" alt="浅色底的候选框，旅人的全身在候选字右边"> |
+| <img src="examples/wave-from.webp" width="120" alt="神奈川冲浪里"> | <img src="examples/wave.webp" width="634" alt="浅色底的候选框，整张画在候选字右边"> |
 
-这是个人做的小工具，不是微软官方的，和微软没有关系。
+右边是网页里的预览，从上到下选的是“深色底”“露全身”“整张放进去”，大小和位置都没有手动调过。
 
-## 做到哪一步了
+放进一张图，它会找到人物的头，缩小后摆在候选字右边的空位，四周淡成从图里取的底色，并检查每个字看不看得清。导出的 PNG 在系统设置里选上就能用。
 
-| 步骤 | 状态 |
-|---|---|
-| 版式 | 用 41 张图试过，已经定了。主体圈在同一个地方时，和认可过的成品逐个像素比，每个数最多差 1（一共 256 级） |
-| 界面 | 能用了：放图、圈主体、挑样子、拖着改、换底色、导出 |
-| 自动找头 | 做好了。拿试看时的 83 张图比，81 张找到的一样；另外 2 张上有大字，试看时用了系统的文字识别，网页里没有，要自己挑“整张放进去”，或者圈住字。规则就是对着这些图调的，没见过的图准不准还没量。模型不在仓库里，要自己下载，见下面的“自动找头” |
-| 直接设成输入法背景 | 没开始，现在要照着页面上的步骤去系统设置里选 |
+打包出来只有一个 HTML 文件，双击打开，不用联网，图片不会上传。个人项目，和微软没有关系。
 
-候选框有多大，只用一张真实截图核对过（高度"小"、字号 14），其他高度和字号是推算的。
+## 打包
 
-## 怎么用
+需要 [Node.js](https://nodejs.org/) 24 以上。
 
-现在要自己打包，先装好 [Node.js](https://nodejs.org/) 24 或更新的版本：
-
-```
+```bash
 npm install
 npm run build
 ```
 
-做出来的 `dist/输入法壁纸.html` 只有一个文件，双击就能用，不用联网。
+得到 `dist/输入法壁纸.html`。
 
-1. 把图拖进去，也可以选文件，或者按 Ctrl+V 粘贴。先出一版，几秒后找到头，再换成最后的样子。
-2. 没找对，或者没有带模型，就在头的中间按住往外拉，圈住整个头。认到几个人时，点另一个人的头就换成那一个。
-3. 最上面的高度、字号、每页几个，照你输入法里的设置选。每页几个最要紧，选错了，字会压在图上。
-4. 从几种样子里挑一个。想改就直接在候选框里拖图，滚轮改大小。
-5. 导出图片，照着页面上的步骤去系统设置里选上。
+自动找头要用三个模型文件。打包前下载好，按下面的名字放进 `models` 文件夹：
 
-### 自动找头
+| 文件名 | 下载 | 许可证 |
+| --- | --- | --- |
+| `head.onnx` | [anime_head_detection](https://huggingface.co/deepghs/anime_head_detection/blob/main/head_detect_v1.6_t_yv9/model.onnx) | AGPL-3.0 |
+| `yunet.onnx` | [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) | MIT |
+| `lbpcascade_animeface.xml` | [lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface/blob/master/lbpcascade_animeface.xml) | MIT |
 
-找头要用三个别人做的小文件，仓库里没有放。想用的话自己下载，改成这样的名字放进 `models` 文件夹，再打包：
+不放也能打包，只是头要自己圈。
 
-| 放成 | 来源 | 做什么 | 许可证 |
-|---|---|---|---|
-| `models/head.onnx` | [deepghs/anime_head_detection](https://huggingface.co/deepghs/anime_head_detection) 的 v1.6_t_yv9，7,237,449 字节 | 找头 | 页面上写 MIT，文件里写 AGPL-3.0 |
-| `models/yunet.onnx` | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) 的 2023mar 版，232,589 字节 | 找眼睛 | MIT |
-| `models/lbpcascade_animeface.xml` | [nagadomi/lbpcascade_animeface](https://github.com/nagadomi/lbpcascade_animeface) | 找眼睛 | MIT |
+## 用法
 
-三个都在，打包出来的网页就会自己找头，还是一个文件、不用联网，大小从 78 KB 变成 14 MB。少一个就和没有一样：照样能打包、能用，头要自己圈。
+1. 把图拖进网页，或者按 Ctrl+V 粘贴。
+2. 最上面的高度、字号、每页几个，选成和输入法设置里一样，不然字会压在图上。
+3. 挑一种样子。想调整就在候选框里拖图，滚轮缩放。
+4. 点“导出图片”，照页面上的步骤到系统设置里选上。
+
+头没找对，就在原图上从头的中间按住往外拉，重新圈。图上有大字，选“整张放进去”。
 
 ## 开发
 
-| 命令 | 做什么 |
-|---|---|
-| `npm run dev` | 打开网页，改了代码马上能看到 |
-| `npm test` | 跑测试。会在后台打开电脑上的 Edge 或 Chrome，把打包好的网页点一遍，没装就跳过；用真模型的、和认可过的成品比的，要用本机才有的文件，没有也跳过 |
-| `npm run check` | 检查类型 |
-| `npm run build` | 打包到 `dist`。有模型也不想带，就用 `npx vite build --mode by-hand` |
-| `npm run check:public` | 推送之前检查，看有没有图片、模型或个人信息混进来 |
+| 命令 | 作用 |
+| --- | --- |
+| `npm run dev` | 本地开发服务器 |
+| `npm test` | 测试 |
+| `npm run check` | 类型检查 |
 
-`src/core` 里都是不碰界面的函数，只吃像素数组，浏览器和 Node 都能跑：
-
-| 文件 | 做什么 |
-|---|---|
-| `windowModel.ts` | 候选框有多大，每个字和按钮在哪儿 |
-| `tidy.ts` | 裁掉黑边，转 90 度，左右翻转，垫白底 |
-| `analyse.ts` | 看图的特点：透明、纯色边、哪里最显眼 |
-| `find.ts` | 图里该露什么：一个头、两个头、大半个身子、孤零零的东西，都不是就当风景 |
-| `heads.ts`、`faces.ts`、`cascade.ts` | 把图缩成模型要的样子，读出头和眼睛在哪儿。模型由外面给，这里只管怎么用 |
-| `body.ts`、`lonely.ts` | 没看准的头下面有没有身子；没有人时，哪里有一样孤零零的东西 |
-| `subject.ts`、`layout.ts` | 主体是什么，放大多少，摆在哪儿 |
-| `tones.ts`、`recipe.ts` | 从图里取底色，写成一份配方；手动调整也是改配方 |
-| `render.ts`、`paint.ts`、`veil.ts` | 照配方合成，字和按钮后面补一点淡。预览和导出是同一段代码 |
-| `check.ts` | 量每个字、每个按钮看不看得清 |
-| `resample.ts`、`colour.ts`、`numbers.ts` | 缩放、颜色换算和小工具 |
-
-界面没有用框架。`src/main.ts` 记着用户做了什么，再把页面更新成那样；其他的在 `src/ui`：
-
-| 文件 | 做什么 |
-|---|---|
-| `openFile.ts`、`trouble.ts` | 拖、选、粘贴进来的图；打不开时说清楚为什么 |
-| `session.ts` | 一张打开的图：读像素、转向、记住算过的配方 |
-| `finder.ts`、`finder.worker.ts` | 在后台线程里跑模型，页面不卡。没有模型时打包会换成 `noFinder.ts` |
-| `looks.ts` | 这张图能挑哪几种样子 |
-| `candidateWindow.ts`、`samples.ts` | 画一个和真的一样大的候选框，和里面试打的词 |
-| `handles.ts`、`nudge.ts`、`ghost.ts` | 拖图、改大小、改淡入 |
-| `photo.ts` | 右边的原图，在上面圈主体、换人 |
-| `say.ts` | 候选框下面那句话 |
-| `save.ts`、`settings.ts` | 导出，记住输入法设置 |
-
-## 不做的
-
-只做背景图。不做配色方案、挂件、动效和皮肤商店，不支持别的输入法，也不支持 Windows 10。
-
-图片只在你自己的电脑上处理，不上传。
+`src/core` 负责识别、排版和合成，不依赖浏览器。`src/ui` 是界面。
 
 ## 许可证
 
-按 [AGPL-3.0](LICENSE) 开源。谁都可以用、改、再发布，但改过的版本也要按同样的许可证公开源码，放到网上给别人用的也算。
+[AGPL-3.0](LICENSE)，Copyright (C) 2026 WeiGuang-2099
 
-选它是因为找头的模型：文件里写的就是 AGPL-3.0，做训练工具的公司也[说用它训练出来的模型都按 AGPL-3.0](https://www.ultralytics.com/license)。网页里带的其他几样（YuNet、lbpcascade_animeface、跑模型的 onnxruntime-web）都是 MIT，可以放在一起。
-
-做出来的图片不受这个许可证约束。原图是谁画的，版权还是谁的。
-
-Copyright (C) 2026 WeiGuang-2099
+例子里的画都已进入公有领域：维米尔《戴珍珠耳环的少女》、弗里德里希《雾海上的旅人》、葛饰北斋《神奈川冲浪里》。
