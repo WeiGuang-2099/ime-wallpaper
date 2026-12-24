@@ -12,18 +12,11 @@
 
 放进一张图，它会找到人物的头，缩小后摆在候选字右边的空位，四周淡成从图里取的底色，并检查每个字看不看得清。导出的 PNG 在系统设置里选上就能用。
 
-打包出来只有一个 HTML 文件，双击打开，不用联网，图片不会上传。个人项目，和微软没有关系。
+只有一个 HTML 文件，不用联网，图片不会上传。个人项目，和微软没有关系。
 
-## 打包
+## 下载
 
-需要 [Node.js](https://nodejs.org/) 24 以上。
-
-```bash
-npm install
-npm run build
-```
-
-得到 `dist/输入法壁纸.html`，14 MB，双击打开就能用。
+[ime-wallpaper.html](https://github.com/WeiGuang-2099/ime-wallpaper/releases/latest/download/ime-wallpaper.html)，14 MB。下载后双击，用 Edge 或 Chrome 打开就能用，不用装别的。
 
 ## 用法
 
@@ -33,6 +26,17 @@ npm run build
 4. 点“导出图片”，照页面上的步骤到系统设置里选上。
 
 头没找对，就在原图上从头的中间按住往外拉，重新圈。图上有大字，选“整张放进去”。
+
+## 自己打包
+
+需要 [Node.js](https://nodejs.org/) 24 以上。
+
+```bash
+npm install
+npm run build
+```
+
+得到 `dist/输入法壁纸.html`，和下载的那个一样。
 
 ## 开发
 

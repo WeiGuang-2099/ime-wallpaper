@@ -1,6 +1,6 @@
 {
   "name": "ime-wallpaper",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "把任意图片做成 Windows 11 微软拼音候选框的背景图（非官方）",
   "license": "AGPL-3.0-only",
