@@ -1,0 +1,26 @@
+name: 图没摆好 / A picture came out wrong
+description: 头没找对、位置不对、字看不清。/ Wrong head, wrong place, or words that are hard to read.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issue 是公开的，谁都能看到。不想公开的图别传，用文字说就行。
+
+        Issues are public. Don't upload a picture you want to keep private. Describing it is fine.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: 哪里不对 / What looks wrong
+      description: 选的是哪种样子，本来想要什么样。/ Which look you picked, and what you wanted instead.
+    validations:
+      required: true
+  - type: textarea
+    id: pictures
+    attributes:
+      label: 截图 / Screenshot
+      description: 网页的截图就行，能附上原图更好找原因。/ A screenshot of the page is enough. The original picture helps, if you can share it.
+  - type: input
+    id: settings
+    attributes:
+      label: 高度、字号、每页几个 / Height, font size and candidates
+      placeholder: 中、16、7 / Medium, 16, 7
