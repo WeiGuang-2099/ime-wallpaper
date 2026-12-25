@@ -1,0 +1,11 @@
+name: 想要的功能 / An idea
+description: 想让它多做点什么。/ Something you'd like it to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想让它做什么 / What you'd like it to do
+      description: 说说什么时候会用到。/ Say when you would use it.
+    validations:
+      required: true

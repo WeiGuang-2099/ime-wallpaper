@@ -20,9 +20,13 @@ const FORBIDDEN_PATHS: [RegExp, string][] = [
 
 /** 看过、能公开的图、模型和声明。先看过，再把 git hash-object 给的编号记在这里。内容一换，编号就对不上，要重新看。 */
 export const PUBLIC_FILES: Readonly<Record<string, string>> = {
-  // README 的例子：维米尔、弗里德里希和葛饰北斋的画，还有用它们做的候选框
-  'examples/girl-from.webp': '2e5006070ae637a580df4c78e59a6bcec7acb18c',
-  'examples/girl.webp': '193271fcec6037f1d8e021f2ec864d2db3cc287b',
+  // README 的例子：维米尔、弗里德里希和葛饰北斋的画，用它们做的候选框，还有录下来的网页
+  'examples/before-after.en.webp': '95f066a1f19fbdb92d2042704ed3c8181f111ca2',
+  'examples/before-after.phone.en.webp': '20d49c3fdbbe898dd4156bd6aeed1648d4e0ae96',
+  'examples/before-after.phone.webp': 'dbbcf90160db78739953a740830c9d97f2193be3',
+  'examples/before-after.webp': 'ec47bb0169cce1ee1db7bf92692407d08a02ee17',
+  'examples/demo.en.webp': 'e862c809bea6277853799a78d6aca68a58477988',
+  'examples/demo.webp': 'e81bd7de23f3c649217f94837ebbb6e85517b9b5',
   'examples/wanderer-from.webp': '60a9d86b4c345a63e63d3eaa7c0b961872ba8074',
   'examples/wanderer.webp': 'ba37c236eb239216123c682db9b950552117a483',
   'examples/wave-from.webp': 'e913806be33449b1ce0536200fafaebb563084cc',
