@@ -32,7 +32,7 @@ export const PUBLIC_FILES: Readonly<Record<string, string>> = {
   'models/lbpcascade_animeface.xml': '5a973ef6a1d2a77c23adafbfbf7fbf9de00e95c6',
   'models/yunet.onnx': 'f9beb3044f3791affe1c2f0932af31927e2e4705',
   // 他们的许可证要照抄，里面有作者自己写的邮箱
-  'THIRD-PARTY-NOTICES.txt': '38ca78a33afcb1814f9c599387579248faf7cae3',
+  'THIRD-PARTY-NOTICES.txt': 'd300d36574904e5bd04f6a4144650e0a029b1eac',
 };
 
 const FORBIDDEN_TEXT: [RegExp, string][] = [

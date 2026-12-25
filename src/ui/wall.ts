@@ -4,6 +4,7 @@ import type { Raster } from '../core/resample.ts';
 import type { WindowSettings } from '../core/windowModel.ts';
 import { createCandidateWindow, type CandidateWindow } from './candidateWindow.ts';
 import { get, make, putPixels, rgb } from './dom.ts';
+import { t } from './language.ts';
 import { LANES, openMaker, type Maker } from './maker.ts';
 import { latest, type Picture } from './picture.ts';
 import { wordsOf } from './samples.ts';
@@ -44,6 +45,8 @@ interface Tile {
   readonly frame: CandidateWindow;
   readonly button: HTMLButtonElement;
   readonly note: HTMLElement;
+  /** 去掉这一张。 */
+  readonly off: HTMLButtonElement;
 }
 
 export function createWall(box: HTMLElement, { find, open, exported }: WallHooks): Wall {
@@ -105,31 +108,32 @@ export function createWall(box: HTMLElement, { find, open, exported }: WallHooks
   function tileOf(picture: Picture): Tile {
     let tile = tiles.get(picture);
     if (!tile) {
-      const element = make('<div class="tile"><button type="button" class="open"></button><p><span></span><button type="button" class="link">去掉</button></p></div>');
+      const element = make('<div class="tile"><button type="button" class="open"></button><p><span></span><button type="button" class="link"></button></p></div>');
       const [button, off] = element.querySelectorAll('button');
       const frame = createCandidateWindow();
       button.append(frame.element);
       button.title = picture.name;
-      button.setAttribute('aria-label', `改 ${picture.name}`);
       button.addEventListener('click', () => open(picture));
-      off.setAttribute('aria-label', `去掉 ${picture.name}`);
       off.addEventListener('click', () => remove(picture));
-      tile = { element, frame, button, note: get('span', element) };
+      tile = { element, frame, button, note: get('span', element), off };
       tiles.set(picture, tile);
     }
     return tile;
   }
 
   function paint(picture: Picture): void {
-    const { element, frame, button, note } = tileOf(picture);
+    const { element, frame, button, note, off } = tileOf(picture);
     if (!element.clientWidth) return; // 墙没有显示出来，等显示的时候再画
-    const { laid, trouble } = picture;
+    const { laid, trouble, name } = picture;
+    button.ariaLabel = t(`改 ${name}`, `Edit ${name}`);
+    off.ariaLabel = t(`去掉 ${name}`, `Remove ${name}`);
+    off.textContent = t('去掉', 'Remove');
     element.classList.toggle('failed', trouble !== undefined);
     element.classList.toggle('waiting', !laid && !trouble);
     button.hidden = trouble !== undefined;
     button.disabled = !laid;
     if (trouble) {
-      note.textContent = `${trouble.title}。${trouble.lines[0]}`;
+      note.textContent = t(...trouble.title) + t('。', '. ') + t(...trouble.lines[0]);
       return;
     }
     frame.show(wordsOf('hello', settings.perPage), settings, laid?.whiteText, laid && rgb(laid.base));
@@ -137,7 +141,7 @@ export function createWall(box: HTMLElement, { find, open, exported }: WallHooks
     frame.paint(laid && putPixels(laid.strip));
     frame.underline(laid?.unclear ?? []);
     const bad = laid?.clarity.bad ?? false;
-    note.textContent = bad ? laid!.clarity.text : latest(picture).asking ? '没找到人，先当风景摆的。' : '';
+    note.textContent = bad ? t(...laid!.clarity.text) : latest(picture).asking ? t('没找到人，先当风景摆的。', 'No one found, so it is treated as scenery for now.') : '';
     note.classList.toggle('bad', bad);
   }
 
@@ -145,10 +149,10 @@ export function createWall(box: HTMLElement, { find, open, exported }: WallHooks
     const [all, left] = [good(), waiting().length];
     const lost = pictures.length - all.length;
     const doubtful = all.filter(({ laid }) => laid?.clarity.bad).length;
-    let text = pictures.length ? `${all.length} 张都摆好了，点哪张改哪张。` : '图都去掉了。';
-    if (left) text = `正在摆，${all.length - left} / ${all.length}`;
-    else if (saving) text = `正在导出，${saving.done} / ${saving.all}`;
-    else text += (doubtful ? `有 ${doubtful} 张要看一眼。` : '') + (lost ? `有 ${lost} 张没放进来。` : '');
+    let text = pictures.length ? t(`${all.length} 张都摆好了，点哪张改哪张。`, `${all.length} ready. Click one to edit it.`) : t('图都去掉了。', 'No pictures left.');
+    if (left) text = t(`正在摆，${all.length - left} / ${all.length}`, `Working, ${all.length - left} / ${all.length}`);
+    else if (saving) text = t(`正在导出，${saving.done} / ${saving.all}`, `Exporting, ${saving.done} / ${saving.all}`);
+    else text += (doubtful ? t(`有 ${doubtful} 张要看一眼。`, ` ${doubtful} to check.`) : '') + (lost ? t(`有 ${lost} 张没放进来。`, ` ${lost} left out.`) : '');
     if (said.textContent !== text) said.textContent = text;
     said.classList.toggle('busy', left > 0 || saving !== undefined);
     const locked = saving !== undefined; // 存好以前不能改，不然存下来的和看到的对不上
@@ -220,11 +224,12 @@ export function createWall(box: HTMLElement, { find, open, exported }: WallHooks
     saving = undefined;
     made.sort((a, b) => list.indexOf(a.picture) - list.indexOf(b.picture));
     const names = withoutRepeats(made.map(({ name }) => name));
-    const name = `候选框背景 ${made.length} 张.zip`;
+    const name = t(`候选框背景 ${made.length} 张.zip`, `ime-backgrounds-${made.length}.zip`);
     if (made.length) download(zip(made.map((one, i) => ({ ...one, name: names[i] }))), name);
     for (const { picture } of made) picture.saved = latest(picture);
     say();
-    if (made.length < list.length) said.textContent = `导出了 ${made.length} 张，有 ${list.length - made.length} 张没存下来，再点一次试试。`;
+    const missing = list.length - made.length;
+    if (missing) said.textContent = t(`导出了 ${made.length} 张，有 ${missing} 张没存下来，再点一次试试。`, `Exported ${made.length}. ${missing} could not be saved. Try again.`);
     else exported(name);
   }
   saveAll.addEventListener('click', () => void exportAll());
@@ -249,7 +254,7 @@ export function createWall(box: HTMLElement, { find, open, exported }: WallHooks
     show,
     hide: (picture) => (away = picture),
     focus: (picture) => tileOf(picture).button.focus(),
-    opening: () => (said.textContent = '正在打开'),
+    opening: () => (said.textContent = t('正在打开', 'Opening')),
     putBack,
   };
 }

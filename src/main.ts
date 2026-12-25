@@ -10,6 +10,7 @@ import { createChips } from './ui/chips.ts';
 import { breathe, get, make, putPixels, rgb } from './ui/dom.ts';
 import { automatic, circled, finished, isPair, lookOf, markOf, mirrored, recognise, START, turned, use, type Edits } from './ui/edits.ts';
 import { openFinder, type Finder } from './ui/finder.ts';
+import { switchLanguage, t, useLanguage, written } from './ui/language.ts';
 import { keyOf, looksFor, nameOf, othersThan, type Look } from './ui/looks.ts';
 import { LANES } from './ui/maker.ts';
 import { isStill, STILL } from './ui/nudge.ts';
@@ -58,20 +59,20 @@ const recipeOf = (look: Look): Recipe => finished(edits, session!, settings, loo
 const looks = () => looksFor(markOf(edits));
 
 /** 还没放图时，候选框里打的就是要做的事。 */
-const INVITE = { previous: '挑一张喜欢的图，', before: '', pinyin: "tuo'jin'lai", words: ['拖进来', '拖进', '拖', '脱', '托', '妥', '驼', '椭', '拓'] };
+const INVITE = ['拖进来', '拖进', '拖', '脱', '托', '妥', '驼', '椭', '拓'];
 const CAT: Edits = { ...START, looking: false, using: 'all', found: { subject: { kind: 'marked', circle: { x: 0.572, y: 0.6, radius: 0.215 } }, people: [] } };
-const line = () => (current ? SAMPLES[sample] : INVITE);
+const line = () => (current ? SAMPLES[sample] : { previous: t('挑一张喜欢的图，', 'Pick a picture you like and drag it in:'), before: '', pinyin: "tuo'jin'lai", words: INVITE });
 const words = (): readonly string[] => line().words.slice(0, settings.perPage);
 
 /* ---------- 候选框和几个小块 ---------- */
 
 const main = get('main');
 const page = document.documentElement;
+useLanguage(page.lang === 'en');
 const looksBox = get('.looks');
 const hero = createCandidateWindow();
 hero.element.tabIndex = 0;
 hero.element.role = 'group';
-hero.element.ariaLabel = '候选框。方向键挪图，加号减号改大小';
 get('.hero').append(hero.element);
 const chips = createChips(looksBox, (picked) => done({ ...edits, picked }));
 
@@ -130,13 +131,14 @@ function showSheet(): void {
 function speak(): void {
   const look = chosen();
   const made = paintedAs(look);
-  if (phase() === 'finding') setLine({ text: '先摆了一版，找到人再换。', bad: false });
+  if (phase() === 'finding') setLine({ text: ['先摆了一版，找到人再换。', 'This is a first draft. It may change when the search is done.'], bad: false });
   else if (made) setLine(judge(made.sheet, words(), !isStill(edits.nudges[look.shape])));
 }
 
 const say = get('.say');
-function setLine({ text, bad }: Clarity): void {
+function setLine({ text: both, bad }: Clarity): void {
   const said = get('span', say);
+  const text = t(...both);
   if (said.textContent !== text) said.textContent = text;
   say.classList.toggle('bad', bad);
 }
@@ -190,7 +192,7 @@ function render(): void {
   main.dataset['phase'] = now;
   main.dataset['full'] = String(full);
   main.dataset['exported'] = String(exported !== undefined);
-  document.title = current ? `${current.name} - 输入法壁纸` : '输入法壁纸';
+  document.title = (current ? `${current.name} - ` : '') + t('输入法壁纸', 'IME Wallpaper');
   moveAfter(ime, onWall ? get('.wall header') : get('.tune'));
   moveAfter(steps, onWall ? ime : get('footer'));
   renderTrouble();
@@ -202,13 +204,15 @@ function render(): void {
   const { previous, before, pinyin } = line();
   const [first, second] = [...get('.typed').children];
   first.textContent = previous + before;
+  (first as HTMLElement).lang = current ? 'zh-CN' : page.lang;
   second.firstElementChild!.textContent = pinyin;
   for (const button of document.querySelectorAll<HTMLButtonElement>('.try button')) button.setAttribute('aria-pressed', String(button.value === sample));
   const look = chosen();
   const { base, whiteText } = recipeOf(look);
   hero.show(words(), settings, whiteText, rgb(base));
   hero.element.inert = !canChange();
-  if (current) chips.show(looks().map((one) => ({ look: one, name: nameOf(one.shape, markOf(edits), session!.cutout), base: recipeOf(one).base })), look);
+  hero.element.ariaLabel = t('候选框。方向键挪图，加号减号改大小', 'Candidate window. Arrow keys move the picture, plus and minus resize it');
+  if (current) chips.show(looks().map((one) => ({ look: one, name: t(...nameOf(one.shape, markOf(edits), session!.cutout)), base: recipeOf(one).base })), look);
   renderTune();
   renderPicture();
   fit();
@@ -241,12 +245,12 @@ function renderTune(): void {
 function renderPicture(): void {
   const { looking, asking, using, ring, face } = edits;
   const shelf = current !== undefined && wall.pictures.includes(current);
-  get('#or').textContent = opening ? '正在打开' : '也可以拖进来，或者按 Ctrl+V 粘贴。一次放很多张也行。';
+  get('#or').textContent = opening ? t('正在打开', 'Opening') : written(get('#or'));
   get('#told').textContent = told();
   get('#tell').textContent = tell();
   for (const id of ['#change', '#many']) get(id).hidden = shelf;
   get('#to-wall').hidden = !shelf;
-  get('#to-wall').textContent = `回到那 ${wall.pictures.length} 张`;
+  get('#to-wall').textContent = t(`回到那 ${wall.pictures.length} 张`, `Back to all ${wall.pictures.length}`);
   photoBox.inert = !current;
   get('#nobody').hidden = !asking;
   get('#seen').hidden = asking;
@@ -260,24 +264,25 @@ function renderPicture(): void {
 
 /** 图旁边的一小句：认到了什么。 */
 function told(): string {
-  if (opening) return '正在打开';
-  if (edits.looking) return '正在找图里的人';
-  if (edits.using === undefined) return edits.ring ? '按你圈的摆' : '';
+  if (opening) return t('正在打开', 'Opening');
+  if (edits.looking) return t('正在找图里的人', 'Looking for people');
+  if (edits.using === undefined) return edits.ring ? t('按你圈的摆', 'Using your circle') : '';
   const people = edits.found?.people.length ?? 0;
-  return people ? `认到 ${people} 个人` : '没认到人';
+  return people ? t(`认到 ${people} 个人`, `Found ${people} ${people > 1 ? 'people' : 'person'}`) : t('没认到人', 'No one found');
 }
 
 /** 看整张图的时候，告诉用户还能做什么。 */
 function tell(): string {
   const { looking, asking, using, ring, found } = edits;
-  if (opening) return '正在打开';
-  if (looking) return '正在找图里的人，要几秒钟。';
-  if (asking) return `${found ? '没找到人。' : ''}图里有人物的话，在头的中间按住往外拉，圈住整个头。`;
-  if (using === undefined) return ring ? '圆圈可以拖。拖圈边改大小，拖小圆点转正。' : '想突出哪里，就在那里的中间按住往外拉，圈住它。';
+  if (opening) return t('正在打开', 'Opening');
+  if (looking) return t('正在找图里的人，要几秒钟。', 'Looking for people in the picture. This takes a few seconds.');
+  if (asking) return (found ? t('没找到人。', 'No one found. ') : '') + t('图里有人物的话，在头的中间按住往外拉，圈住整个头。', 'If there is someone in the picture, press in the middle of the head and drag outward until the circle covers it.');
+  if (using === undefined && ring) return t('圆圈可以拖。拖圈边改大小，拖小圆点转正。', 'Drag the circle to move it, its edge to resize it, the small dot to straighten the head.');
+  if (using === undefined) return t('想突出哪里，就在那里的中间按住往外拉，圈住它。', 'To feature something, press in the middle of it and drag outward to circle it.');
   const people = found?.people.length ?? 0;
-  if (!people) return '想突出别的地方，就在那里的中间按住往外拉，圈住它。';
-  if (people === 1) return '不对的话，在头的中间按住往外拉，重新圈。';
-  return isPair(edits) && using === 'all' ? '两个人一起摆进去了。点谁的头，就只摆谁。' : '点另一个人的头，就换成那一个。';
+  if (!people) return t('想突出别的地方，就在那里的中间按住往外拉，圈住它。', 'To feature something else, press in the middle of it and drag outward to circle it.');
+  if (people === 1) return t('不对的话，在头的中间按住往外拉，重新圈。', 'If that is wrong, press in the middle of the head and drag outward to circle it again.');
+  return isPair(edits) && using === 'all' ? t('两个人一起摆进去了。点谁的头，就只摆谁。', 'Both people are in. Click a head to show only that person.') : t('点另一个人的头，就换成那一个。', 'Click another head to switch to that person.');
 }
 
 const textIn = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text });
@@ -287,23 +292,28 @@ const troubleBox = get('.trouble');
 function renderTrouble(): void {
   const home = phase() === 'empty' ? get('.start') : main;
   if (troubleBox.parentElement !== home) home.prepend(troubleBox);
-  troubleBox.replaceChildren(...(trouble ? [textIn('b', trouble.title), ...trouble.lines.map((one) => textIn('p', one))] : []));
+  troubleBox.replaceChildren(...(trouble ? [textIn('b', t(...trouble.title)), ...trouble.lines.map((one) => textIn('p', t(...one)))] : []));
 }
 
 function renderSteps(): void {
   if (!exported) return;
   const file = textIn('b', exported);
-  get('#keep').replaceChildren(...(onWall ? ['把“下载”里的 ', file, ' 解压到一个不会删的文件夹。'] : ['把 ', file, ' 从“下载”挪到一个不会删的文件夹。']));
-  get('#which').textContent = onWall ? '解压出来的随便哪张' : '刚才那张图';
-  get('#text-colour').textContent = onWall ? '名字带“白字”的选白色，别的选黑色' : chosen().dark ? '白色' : '黑色';
-  get('#again').textContent = onWall ? '好了' : '接着改';
+  const [before, after] = onWall
+    ? [t('把“下载”里的 ', 'Extract '), t(' 解压到一个不会删的文件夹。', ' from Downloads into a folder you won’t delete. ')]
+    : [t('把 ', 'Move '), t(' 从“下载”挪到一个不会删的文件夹。', ' from Downloads to a folder you won’t delete. ')];
+  get('#keep').replaceChildren(before, file, after);
+  get('#which').textContent = onWall ? t('解压出来的随便哪张', 'Any of the extracted ones') : t('刚才那张图', 'The one you just exported');
+  const [white, black] = [t('白色', 'White'), t('黑色', 'Black')];
+  get('#text-colour').textContent = onWall ? t('名字带“白字”的选白色，别的选黑色', 'White for names with “white-text”, black for the rest') : chosen().dark ? white : black;
+  get('#again').textContent = onWall ? t('好了', 'Done') : t('接着改', 'Keep editing');
 }
 
 /** 屏幕放不下就把候选框缩小，图也跟着窗口重新摆。 */
 function fit(): void {
   if (onWall || !session) return;
   hero.fit(main.getBoundingClientRect().right - get('.hero').getBoundingClientRect().left - 24);
-  get('small', say).textContent = hero.shrink < 0.995 ? `这里放不下，按 ${Math.round(hero.shrink * 100)}% 显示。` : '';
+  const percent = Math.round(hero.shrink * 100);
+  get('small', say).textContent = hero.shrink < 0.995 ? t(`这里放不下，按 ${percent}% 显示。`, `Too wide to fit here, shown at ${percent}%.`) : '';
   showSheet();
   placePhoto();
 }
@@ -552,7 +562,8 @@ listenForPictures({
   trouble: fail,
   hover(count) {
     main.classList.toggle('dropping', count > 0);
-    if (count) main.dataset['drop'] = count > 1 ? `松手就放这 ${count} 张` : onWall || wall.pictures.length ? '松手就加上这张' : '松手就用这张';
+    if (count > 1) main.dataset['drop'] = t(`松手就放这 ${count} 张`, `Drop to add these ${count} pictures`);
+    else if (count) main.dataset['drop'] = onWall || wall.pictures.length ? t('松手就加上这张', 'Drop to add this picture') : t('松手就用这张', 'Drop to use this picture');
   },
 });
 addEventListener('beforeunload', (e) => {
@@ -573,7 +584,7 @@ for (const [id, key] of [['#tier', 'tier'], ['#font-size', 'fontSize'], ['#per-p
 }
 
 for (const [id, { name }] of Object.entries(SAMPLES)) {
-  const button = make(`<button type="button" value="${id}">${name}</button>`);
+  const button = make(`<button type="button" value="${id}" lang="zh-CN">${name}</button>`);
   button.addEventListener('click', () => {
     sample = id as SampleId;
     update();
@@ -585,6 +596,11 @@ const on = (id: string, action: () => void) => get(id).addEventListener('click',
 
 /** 按钮按完自己就没了，键盘的焦点得有个去处。 */
 const focusOn = (what: HTMLElement) => what.focus({ preventScroll: true });
+on('#language', () => {
+  switchLanguage();
+  showRings();
+  update();
+});
 on('#undo', () => {
   undo();
   if (get('#undo').hidden) focusOn(hero.element);
@@ -621,11 +637,11 @@ on('#save', async () => {
   const [from, look] = [current, chosen()];
   const button = get<HTMLButtonElement>('#save');
   main.inert = true; // 存好以前不能改，不然存下来的和看到的对不上
-  button.textContent = '正在导出';
+  button.textContent = t('正在导出', 'Exporting');
   await breathe();
   const file = await toPng(session.draw(recipeOf(look), 1));
   main.inert = false;
-  button.textContent = '导出图片';
+  button.textContent = written(button);
   if (current !== from) return; // 这会儿又放了一张进来
   if (!file) return fail(TOO_LARGE(from.name));
   const name = nameFor(from.name, look.dark);

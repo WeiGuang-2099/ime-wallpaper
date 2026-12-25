@@ -20,7 +20,7 @@ export interface CandidateWindow {
 }
 
 export function createCandidateWindow(): CandidateWindow {
-  const element = make('<div class="fit"><div class="win" aria-hidden="true"><div class="pic"><canvas></canvas></div><div class="ink"></div></div></div>');
+  const element = make('<div class="fit"><div class="win" aria-hidden="true" lang="zh-CN"><div class="pic"><canvas></canvas></div><div class="ink"></div></div></div>');
   const frame = element.firstElementChild as HTMLElement;
   const [picture, ink] = [...frame.children] as HTMLElement[];
   const canvas = picture.firstElementChild as HTMLCanvasElement;

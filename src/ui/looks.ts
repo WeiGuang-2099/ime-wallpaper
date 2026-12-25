@@ -1,6 +1,7 @@
 // 一张图能挑哪几种样子。样子是"怎么摆、配什么底"，圈住的是"谁"，两件事分开。
 import type { Person } from '../core/find.ts';
 import { circledFace, WHOLE_PICTURE, wholeBody, type Circle, type Head, type Subject } from '../core/subject.ts';
+import type { Both } from './language.ts';
 
 /** 三种摆法：看头（没有人就看最显眼的地方），露全身，整张放进去。 */
 export type Shape = 'subject' | 'body' | 'whole';
@@ -67,13 +68,14 @@ export const looksFor = (mark: Mark | undefined): readonly Look[] => [false, tru
 export const usualShape = (mark: Mark | undefined): Shape => (mark && 'subject' in mark && mark.subject.kind === 'figure' ? 'body' : 'subject');
 
 /** 选项上写什么。cutout 是没有底的图，摆的是整个图案。 */
-export function nameOf(shape: Shape, mark: Mark | undefined, cutout: boolean): string {
-  if (shape === 'whole') return '整张';
-  if (shape === 'body') return '全身';
-  if (mark && ('subject' in mark ? mark.head : mark.face)) return '头像';
-  if (mark && !('subject' in mark)) return '圈住的';
-  if (cutout) return '图案';
-  return mark?.subject.kind === 'thing' ? '圈住的' : '局部';
+export function nameOf(shape: Shape, mark: Mark | undefined, cutout: boolean): Both {
+  if (shape === 'whole') return ['整张', 'Whole'];
+  if (shape === 'body') return ['全身', 'Body'];
+  if (mark && ('subject' in mark ? mark.head : mark.face)) return ['头像', 'Head'];
+  const circled: Both = ['圈住的', 'Circled'];
+  if (mark && !('subject' in mark)) return circled;
+  if (cutout) return ['图案', 'Subject'];
+  return mark?.subject.kind === 'thing' ? circled : ['局部', 'Detail'];
 }
 
 const aroundHead = ({ x, top, chin }: Head): Circle => ({ x, y: (top + chin) / 2, radius: (chin - top) / 2 });

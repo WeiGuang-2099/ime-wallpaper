@@ -4,6 +4,7 @@ import { clamp } from '../core/numbers.ts';
 import type { Raster } from '../core/resample.ts';
 import type { Circle } from '../core/subject.ts';
 import { get, make, onDrag, pen, putPixels, type Changes } from './dom.ts';
+import { t } from './language.ts';
 import type { Ring } from './looks.ts';
 
 export interface RingChange {
@@ -163,7 +164,8 @@ export function createPhoto(element: HTMLElement, { change, settled, tapped }: P
       ring = to;
       for (const other of others) other.remove();
       others = people.map((where, i) => {
-        const other = make('<button type="button" class="other" aria-label="换成这个人"></button>');
+        const other = make('<button type="button" class="other"></button>');
+        other.ariaLabel = t('换成这个人', 'Switch to this person');
         put(other, where);
         other.addEventListener('click', (e) => {
           if (e.detail === 0) choose(i); // 用键盘按的。鼠标点的，上面已经管了

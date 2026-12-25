@@ -10,10 +10,11 @@ import { lengthsOf, SAMPLES, wordsOf } from '../src/ui/samples.ts';
 import { nameFor, withoutRepeats } from '../src/ui/save.ts';
 import { sayClarity, unclearWords } from '../src/ui/say.ts';
 import { checkedSettings } from '../src/ui/settings.ts';
-import { troubleWith } from '../src/ui/trouble.ts';
+import { ALL_CLEAR, FOLDER, GONE, NO_FILE, NOTHING_COPIED, ODD, TOO_LARGE, TOO_MANY, troubleWith } from '../src/ui/trouble.ts';
 import { sky, withPerson } from './pictures.ts';
 
 const mark = (radius: number, y = 0.2, more: Partial<Circled> = {}): Circled => ({ circle: { x: 0.5, y, radius }, face: true, tilt: 0, ...more });
+const hasChinese = (text: string) => /\p{Script=Han}/u.test(text);
 const about = (actual: number, expected: number, by = 1e-6) => assert.ok(Math.abs(actual - expected) <= by, `${actual} 应该是 ${expected}`);
 
 test('每种摆法都有浅底和深底，浅的一排在前面', () => {
@@ -86,8 +87,9 @@ test('没圈住的人画虚线圈，圈挪到谁头上，谁的虚线圈就没�
 });
 
 test('选项上写的字，说的是摆进去的是什么', () => {
-  const names = (as: Parameters<typeof nameOf>[1], cutout = false) => shapesFor(as).map((shape) => nameOf(shape, as, cutout));
+  const names = (as: Parameters<typeof nameOf>[1], cutout = false, language = 0) => shapesFor(as).map((shape) => nameOf(shape, as, cutout)[language]);
   assert.deepEqual(names(alone(headAt(0.5))), ['头像', '全身', '整张']);
+  assert.deepEqual(names(alone(headAt(0.5)), false, 1), ['Head', 'Body', 'Whole']);
   assert.deepEqual(names(mark(0.12)), ['头像', '整张']);
   for (const as of [thing, mark(0.12, 0.2, { face: false })]) assert.deepEqual(names(as), ['圈住的', '整张']);
   for (const as of [scene, undefined]) assert.deepEqual(names(as), ['局部', '整张']);
@@ -124,19 +126,29 @@ test('看不清时说清楚是第几个词，该怎么办；整句的最后一�
   const clear = { words: [15, 12, 9], buttons: [8, 8, 8] };
   const tally = (unclear: number) => ({ unclear, worst: 1 });
   const typing = (words: number, buttons: number, last: number) => ({ words: tally(words), buttons: tally(buttons), lastWords: tally(last) });
-  assert.deepEqual(sayClarity({ shown: clear, typing: typing(0, 0, 0) }, false), { text: '字和按钮都看得清。', bad: false });
-  assert.deepEqual(sayClarity({ shown: clear, typing: typing(0, 0, 0.3) }, false), { text: '字和按钮都看得清。打整句时，最后一个词可能看不清。', bad: false });
+  assert.deepEqual(sayClarity({ shown: clear, typing: typing(0, 0, 0) }, false), { text: ['字和按钮都看得清。', 'Words and buttons are easy to read.'], bad: false });
+  const sentence = sayClarity({ shown: clear, typing: typing(0, 0, 0.3) }, false);
+  assert.equal(sentence.bad, false);
+  assert.equal(sentence.text[0], '字和按钮都看得清。打整句时，最后一个词可能看不清。');
   const mixed = { words: [15, 3, 4], buttons: [8, 8, 8] };
   assert.deepEqual(unclearWords(mixed), [1, 2]);
-  assert.match(sayClarity({ shown: mixed }, true).text, /^第 2、3 个词压在图上，看不清。把图往右拖/);
+  assert.match(sayClarity({ shown: mixed }, true).text[0], /^第 2、3 个词压在图上，看不清。把图往右拖/);
   assert.equal(sayClarity({ shown: clear, typing: typing(0.1, 0, 0) }, false).bad, true);
-  assert.match(sayClarity({ shown: { words: [15], buttons: [8, 2, 8] } }, false).text, /按钮看不清/);
+  assert.match(sayClarity({ shown: { words: [15], buttons: [8, 2, 8] } }, false).text[0], /按钮看不清/);
+});
+
+test('同样的话用英文说，一个和几个分得清，句子之间有空格', () => {
+  const says = (words: number[]) => sayClarity({ shown: { words, buttons: [8, 8, 8] } }, true).text[1];
+  assert.match(says([15, 3, 9]), /^Word 2 is on top of the picture and hard to read\. Drag the picture right/);
+  assert.match(says([15, 3, 4]), /^Words 2 and 3 are on top/);
+  assert.match(says([3, 3, 4]), /^Words 1, 2, and 3 are on top/);
 });
 
 test('打不开的文件按内容认，不看后缀', () => {
   const says = (bytes: string, size = 100) => {
     const { title, lines } = troubleWith('a.jpg', size, Uint8Array.from(bytes, (c) => c.charCodeAt(0)));
-    return title + lines.join('');
+    for (const [zh, en] of [title, ...lines]) assert.ok(hasChinese(zh) && en && !hasChinese(en), en);
+    return [title, ...lines].map(([zh]) => zh).join('');
   };
   assert.match(says('', 0), /是空的/);
   assert.match(says('\0\0\0\x18ftypheic\0\0\0\0mif1heic'), /HEIC/);
@@ -145,6 +157,11 @@ test('打不开的文件按内容认，不看后缀', () => {
   for (const start of ['8BPS', 'II*\0', 'MM\0*', '<svg xmlns=', '<?xml version']) assert.match(says(start), /另存成 JPG/);
   for (const start of ['\x89PNG', '\xff\xd8\xff', 'GIF89a', 'RIFF\0\0\0\0WEBP', 'BM']) assert.match(says(start), /坏了/);
   for (const start of ['%PDF-1.7', 'RIFF\0\0\0\0WAVE', 'hello']) assert.match(says(start), /不是图片/);
+});
+
+test('别的毛病也都有中文和英文两种说法', () => {
+  for (const { title, lines } of [FOLDER, TOO_MANY(100, 3), NO_FILE, NOTHING_COPIED, GONE('a.jpg'), ALL_CLEAR('a.jpg'), ODD('a.jpg'), TOO_LARGE('a.jpg')])
+    for (const [zh, en] of [title, ...lines]) assert.ok(hasChinese(zh) && en && !hasChinese(en), en);
 });
 
 test('存过的设置一项一项核对，不对的用平常的', () => {

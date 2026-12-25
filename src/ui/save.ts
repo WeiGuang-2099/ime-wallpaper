@@ -1,8 +1,9 @@
 // 存成文件，放进浏览器的下载文件夹。
 import type { Raster } from '../core/resample.ts';
+import { t } from './language.ts';
 
 /** 照原图的名字起名，Windows 不让用的符号换成空格。配白字的写在名字里，过后再用也知道字要选哪种颜色。 */
-export const nameFor = (picture: string, whiteText: boolean) => `${picture.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, ' ')}-候选框背景${whiteText ? '-白字' : ''}.png`;
+export const nameFor = (picture: string, whiteText: boolean) => `${picture.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|]/g, ' ')}${t('-候选框背景', '-ime-background')}${whiteText ? t('-白字', '-white-text') : ''}.png`;
 
 /** 重名的后面加上 (2)、(3)。 */
 export function withoutRepeats(names: readonly string[]): string[] {

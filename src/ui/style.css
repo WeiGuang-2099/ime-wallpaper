@@ -10,6 +10,8 @@
   --thin: DengXian, "等线", "Microsoft YaHei UI Light", sans-serif;
 }
 [data-tone=dark] { --bad: #ffb3a8; color-scheme: dark; }
+:root:lang(en) { --thin: "Segoe UI", DengXian, "等线", "Microsoft YaHei UI Light", sans-serif; }
+.wait body { visibility: hidden; }
 
 * { box-sizing: border-box; }
 body { margin: 0; overflow-x: hidden; background: var(--base); color: var(--ink); font: 14px/20px "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; transition: background-color .35s, color .35s; }
@@ -71,6 +73,8 @@ option { background: #fff; color: #000; }
 .column > * { pointer-events: auto; }
 .name { display: flex; align-items: baseline; gap: 22px; }
 h1 { font-size: 15px; font-weight: 700; letter-spacing: .04em; }
+#language { padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 13px; line-height: 18px; }
+#language:hover { color: var(--ink); }
 
 .stage { margin-top: auto; }
 .try { display: flex; gap: 18px; color: var(--ink-2); font-size: 13px; }
@@ -95,7 +99,7 @@ footer { margin-top: 12px; color: var(--ink-2); font-size: 13px; }
 .chip { position: relative; display: flex; align-items: center; gap: 7px; height: 60px; padding: 0 0 0 16px; border: 0; border-radius: 8px; overflow: hidden; background: var(--own); color: #000; font-size: 16px; text-align: left; box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent); }
 .chip.dark { color: #fff; }
 .chip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.chip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--own) 70px, transparent 112px); }
+.chip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--own) calc(var(--label) - 4px), transparent calc(var(--label) + 38px)); }
 .chip span { position: relative; z-index: 1; }
 .chip .n { font-family: "Segoe UI", sans-serif; opacity: .72; }
 .chip[aria-checked=true] { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--ink); }
@@ -105,6 +109,7 @@ footer { margin-top: 12px; color: var(--ink-2); font-size: 13px; }
 
 .tune { display: flex; align-items: center; gap: 22px; min-height: 24px; margin-top: 28px; white-space: nowrap; }
 .tune label, .tones { display: flex; align-items: center; gap: 10px; }
+.tune label, .tune input { min-width: 0; } /* 字长、底色多的时候，滑条缩短一点让地方 */
 .swatches { display: flex; gap: 12px; }
 .swatch { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--own); box-shadow: 0 0 0 1px var(--line); }
 .swatch[aria-pressed=true] { box-shadow: 0 0 0 1px var(--line), 0 0 0 3px var(--base), 0 0 0 4.5px var(--ink); }
@@ -220,4 +225,6 @@ main:not([data-phase=empty], [data-phase=many]) .ime small { display: none; }
   [data-full=true] .stage { margin: 0; }
   .tools { left: 28px; right: 28px; bottom: 20px; width: auto; }
 }
+/* 英文的按钮长，和名字排不进一行 */
+@media (max-width: 660px) { .bar:lang(en) { top: 62px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

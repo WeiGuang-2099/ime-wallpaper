@@ -5,13 +5,14 @@ import { contrast, luminance } from '../src/core/colour.ts';
 import { baseOf, huesOf, nameOfHue, type Hue } from '../src/core/hues.ts';
 import { picture } from './pictures.ts';
 
-const names = (made: Parameters<typeof huesOf>[0], dark = false) => huesOf(made).map((hue) => nameOfHue(hue, dark));
+const names = (made: Parameters<typeof huesOf>[0]) => huesOf(made).map((hue) => nameOfHue(hue, false)[0]);
 const COLOURS = { 蓝: [60, 110, 220], 橙: [240, 150, 60], 绿: [60, 170, 80], 粉: [230, 90, 120], 紫: [150, 90, 210] } as const;
 
 test('多的在前面，最多三种，一点点杂色不算', () => {
   // 从左到右：蓝一半，绿、橙、粉、紫越来越少
   const bands = picture(200, 40, (x) => (x < 100 ? COLOURS.蓝 : x < 140 ? COLOURS.绿 : x < 170 ? COLOURS.橙 : x < 190 ? COLOURS.粉 : COLOURS.紫));
   assert.deepEqual(names(bands), ['蓝', '绿', '橙']);
+  assert.deepEqual(huesOf(bands).map((hue) => nameOfHue(hue, true)[1]), ['blue', 'green', 'brown'], '深的橙叫棕');
   const speck = picture(200, 40, (x, y) => (x < 4 && y < 10 ? COLOURS.橙 : COLOURS.蓝));
   assert.deepEqual(names(speck), ['蓝']);
 });
@@ -32,7 +33,7 @@ test('不管什么颜色，调成底色以后，浅的配黑字、深的配白�
       const clear = contrast(luminance(...base), dark ? 1 : 0);
       assert.ok(clear > 10, `${degrees} 度 ${base} 只有 ${clear}`);
       assert.ok(Math.max(...base) - Math.min(...base) >= 8, `${degrees} 度 ${base} 太灰`);
-      assert.ok(nameOfHue(hue, dark));
+      assert.ok(nameOfHue(hue, dark).every(Boolean));
     }
   }
 });

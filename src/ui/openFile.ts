@@ -1,5 +1,6 @@
 // 把图拿进来：拖、选文件、Ctrl+V，一张几张都行。图只在这台电脑上读，不传到任何地方。
 import { get } from './dom.ts';
+import { t } from './language.ts';
 import { pictureOf, type Picture } from './picture.ts';
 import { FOLDER, GONE, NO_FILE, NOTHING_COPIED, troubleWith, type Trouble } from './trouble.ts';
 
@@ -61,7 +62,7 @@ export function listenForPictures({ pictures, trouble, hover }: Incoming): void 
   addEventListener('paste', (e) => {
     const list = onlyPictures([...(e.clipboardData?.files ?? [])]);
     // 从网页或截图工具里复制来的，名字都是 image.png，不如说清是粘贴的
-    if (list.length) pictures(list.map((file) => pictureOf(file, file.name === 'image.png' ? '粘贴的图片' : file.name)), false);
+    if (list.length) pictures(list.map((file) => pictureOf(file, file.name === 'image.png' ? t('粘贴的图片', 'Pasted picture') : file.name)), false);
     else trouble(NOTHING_COPIED);
   });
 }
