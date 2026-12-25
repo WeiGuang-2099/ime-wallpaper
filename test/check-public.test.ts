@@ -28,9 +28,11 @@ test('看过的图、模型和声明按内容认，换了内容或者换了地�
     assert.equal(isReviewed(path, id.split('').reverse().join('')), false, `${path} 换了内容`);
     assert.equal(isReviewed(`src/${path}`, id), false, `${path} 换了地方`);
   }
-  const pictures = [...read('README.md').toString('utf8').matchAll(/<img src="([^"]+)"/g)].map(([, path = '']) => path);
-  assert.equal(pictures.length > 0, true);
-  for (const path of pictures) assert.equal(path in PUBLIC_FILES, true, `README 里的 ${path}`);
+  for (const readme of ['README.md', 'README.en.md']) {
+    const pictures = [...read(readme).toString('utf8').matchAll(/\b(?:src|srcset)="([^"]+)"/g)].map(([, path = '']) => path);
+    assert.equal(pictures.length > 0, true, readme);
+    for (const path of pictures) assert.equal(path in PUBLIC_FILES, true, `${readme} 里的 ${path}`);
+  }
 });
 
 test('文字里的邮箱、本机路径、手机号和本机名字都要拦下', () => {
