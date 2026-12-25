@@ -21,17 +21,18 @@ export const browserPath = [
 ].find((path) => path && existsSync(path));
 
 export type Point = readonly [x: number, y: number];
-type Reply = { id?: number; method?: string; result?: any; error?: { message: string }; params?: any };
+type Reply = { id?: number; method?: string; result?: any; error?: { message: string }; params?: any; sessionId?: string };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const KEYS: Record<string, number> = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46 };
 
 export class Page {
-  /** 网页自己报的错。 */
+  /** 网页和后台线程自己报的错，还有被网页开头的规则拦下的东西。 */
   readonly errors: string[] = [];
   /** 关网页、换网页以前，它拦着问了几次。都当用户说要走。 */
   asked = 0;
   readonly #waiting = new Map<number, (reply: Reply) => void>();
+  readonly #threads = new Set<string>();
   readonly #socket: WebSocket;
   readonly #close: () => Promise<void>;
   #last = 0;
@@ -44,6 +45,10 @@ export class Page {
       const reply = JSON.parse(String(data)) as Reply;
       if (reply.id !== undefined) this.#waiting.get(reply.id)?.(reply);
       else if (reply.method === 'Runtime.exceptionThrown') this.errors.push(reply.params.exceptionDetails.exception?.description ?? reply.params.exceptionDetails.text);
+      else if (reply.method === 'Log.entryAdded' && reply.params.entry.level === 'error' && ['security', 'worker'].includes(reply.params.entry.source)) this.errors.push(reply.params.entry.text);
+      else if (reply.method === 'Target.attachedToTarget') this.send('Debugger.enable', {}, reply.params.sessionId).catch(() => {}); // 可能刚开就关了
+      else if (reply.method === 'Debugger.scriptParsed' && reply.params.url.startsWith('blob:')) this.#threads.add(reply.sessionId!);
+      else if (reply.method === 'Target.detachedFromTarget') this.#threads.delete(reply.params.sessionId);
       else if (reply.method === 'Page.fileChooserOpened') this.#chooserOpened?.(reply.params);
       else if (reply.method === 'Page.javascriptDialogOpening') {
         this.asked++;
@@ -78,6 +83,7 @@ export class Page {
       const page = new Page(socket, close);
       await page.send('Page.enable');
       await page.send('Runtime.enable');
+      await page.send('Log.enable');
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); // 图不用滑过去，直接到位
       await page.resize(width, height);
       await page.open(url);
@@ -93,11 +99,12 @@ export class Page {
     await this.#close();
   }
 
-  async send(method: string, params: object = {}): Promise<any> {
+  /** thread 是哪个后台线程，不写就是网页。 */
+  async send(method: string, params: object = {}, thread?: string): Promise<any> {
     const id = ++this.#last;
     const { result, error } = await new Promise<Reply>((resolve) => {
       this.#waiting.set(id, resolve);
-      this.#socket.send(JSON.stringify({ id, method, params }));
+      this.#socket.send(JSON.stringify({ id, method, params, sessionId: thread }));
     });
     this.#waiting.delete(id);
     if (error) throw new Error(`${method}: ${error.message}`);
@@ -118,9 +125,16 @@ export class Page {
     return this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: false });
   }
 
-  /** 在网页里算一个式子，可以带 await。 */
-  async read<T = any>(expression: string): Promise<T> {
-    const { result, exceptionDetails } = await this.send('Runtime.evaluate', { expression: `(async () => (${expression}))()`, returnByValue: true, awaitPromise: true });
+  /** 网页开着的后台线程，等到有 many 个。代码加载好了的才算，早一步在里面算东西，浏览器会崩。 */
+  async threads(many: number): Promise<string[]> {
+    await this.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
+    for (let i = 0; i < 500 && this.#threads.size < many; i++) await sleep(20);
+    return [...this.#threads];
+  }
+
+  /** 在网页里算一个式子，可以带 await。写了 thread 就在那个后台线程里算。 */
+  async read<T = any>(expression: string, thread?: string): Promise<T> {
+    const { result, exceptionDetails } = await this.send('Runtime.evaluate', { expression: `(async () => (${expression}))()`, returnByValue: true, awaitPromise: true }, thread);
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
     return result.value;
   }

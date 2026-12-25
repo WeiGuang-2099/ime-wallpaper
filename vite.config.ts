@@ -43,6 +43,13 @@ function withoutRuntimeFile(): Plugin {
   };
 }
 
+/**
+ * 让浏览器自己禁止网页联网：只许用网页里带着的东西。以后不小心引入了会联网的库，也发不出去。
+ * 跳去别的网页和 WebRTC 它管不到。
+ * 代码和样式都写在网页里，跑模型的程序是 wasm，图标和猫是 data: 的图，后台线程是 blob: 的。
+ */
+const RULE = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; form-action 'none'; base-uri 'none'";
+
 /** 打包成一个 HTML，双击就能用。从硬盘上打开的网页读不了旁边的 JS 文件，所以全写进网页里。 */
 function oneFile(name: string): Plugin {
   return {
@@ -57,6 +64,8 @@ function oneFile(name: string): Plugin {
         if (!tag.test(html)) throw new Error(`网页里没有 ${tag}`);
         html = html.replace(tag, () => text);
       };
+      // 开发时不写，不然改了代码网页不会自己刷新，那要用 WebSocket
+      put(/<meta charset="utf-8" \/>/, `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${RULE}" />`);
       for (const [file, part] of Object.entries(bundle)) {
         if (part === page) continue;
         const at = `"\\./${file.replaceAll('.', '\\.')}"[^>]*>`;

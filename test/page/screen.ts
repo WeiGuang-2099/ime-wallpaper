@@ -46,11 +46,11 @@ export class Screen {
     return screen;
   }
 
-  /** 关掉浏览器，删掉临时文件，再看网页有没有自己报过错。 */
-  async close(): Promise<void> {
+  /** 关掉浏览器，删掉临时文件，再看网页有没有自己报过错。提到 expected 的是测试故意惹的，不算。 */
+  async close(expected?: string): Promise<void> {
     await this.page.close();
     await rm(this.folder, { recursive: true, force: true });
-    assert.deepEqual(this.page.errors, [], '网页自己报了错');
+    assert.deepEqual(this.page.errors.filter((error) => !expected || !error.includes(expected)), [], '网页自己报了错');
   }
 
   file(name: string): string {
