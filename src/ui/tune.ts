@@ -5,6 +5,7 @@ import type { RGB } from '../core/colour.ts';
 import { clamp } from '../core/numbers.ts';
 import type { Recipe, Recipes } from '../core/recipe.ts';
 import { get, make, onDrag, rgb, type Changes } from './dom.ts';
+import { t } from './language.ts';
 import { moveBy, zoomTo, type Nudge } from './nudge.ts';
 
 /** 正在改的是哪张、改成什么样了。 */
@@ -28,11 +29,12 @@ export interface Swatch {
 
 /** 有哪几种底色能挑：自动取的、白的，和图里最多的几种颜色。 */
 export function swatchesFor(recipes: Recipes, hues: readonly Hue[], dark: boolean): Swatch[] {
-  const list: Swatch[] = [{ value: undefined, colour: recipes[dark ? 'dark' : 'light'].base, name: '自动' }];
-  if (!dark && Math.min(...recipes.light.base) < 255) list.push({ value: 'white', colour: recipes.white.base, name: '白' });
+  const list: Swatch[] = [{ value: undefined, colour: recipes[dark ? 'dark' : 'light'].base, name: t('自动', 'Automatic') }];
+  if (!dark && Math.min(...recipes.light.base) < 255) list.push({ value: 'white', colour: recipes.white.base, name: t('白', 'White') });
   for (const hue of hues) {
     const colour = baseOf(hue, dark);
-    list.push({ value: colour, colour, name: `图里的${nameOfHue(hue, dark)}` });
+    const [zh, en] = nameOfHue(hue, dark);
+    list.push({ value: colour, colour, name: t(`图里的${zh}`, `The ${en} in the picture`) });
   }
   return list;
 }

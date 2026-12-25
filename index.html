@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>输入法壁纸</title>
     <link rel="icon" href="data:," />
+    <script>
+      // 说中文还是英文，要在画出来以前定好，不然英文的会先闪一下中文。换过就照换的，没换过就看浏览器先要哪种
+      {
+        let own = null;
+        try {
+          own = localStorage.getItem('ime-wallpaper.language');
+        } catch {}
+        const wanted = own ?? navigator.languages.find((one) => /^(zh|en)\b/i.test(one)) ?? 'en';
+        if (!/^zh\b/i.test(wanted)) {
+          document.documentElement.lang = 'en';
+          document.documentElement.classList.add('wait'); // 字还没换好，先不露面
+        }
+      }
+    </script>
     <link rel="stylesheet" href="/src/ui/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -12,105 +26,105 @@
     <main data-phase="empty">
       <div class="scene">
         <div class="frame">
-          <div class="photo" role="group" aria-label="原图。按回车放一个圈，再用方向键挪">
+          <div class="photo" role="group" aria-label="原图。按回车放一个圈，再用方向键挪" data-en-label="Your picture. Press Enter to place a circle, then move it with the arrow keys">
             <canvas></canvas>
-            <div class="ring" tabindex="0" role="group" aria-label="圈住的地方。方向键挪，加号减号改大小，方括号转，Delete 去掉" hidden><i class="dot"></i></div>
+            <div class="ring" tabindex="0" role="group" aria-label="圈住的地方。方向键挪，加号减号改大小，方括号转，Delete 去掉" data-en-label="Circled area. Arrow keys move it, plus and minus resize it, square brackets turn it, Delete removes it" hidden><i class="dot"></i></div>
           </div>
         </div>
       </div>
 
       <div class="column">
-        <header class="name"><h1>输入法壁纸</h1><button type="button" class="link" id="to-wall"></button></header>
-        <section class="stage" aria-label="打字时的样子">
-          <div class="try" role="group" aria-label="换个词看看"><span>试打</span></div>
-          <div class="typed"><p></p><p><u></u><i></i></p></div>
+        <header class="name"><h1 data-en="IME Wallpaper">输入法壁纸</h1><button type="button" class="link" id="to-wall"></button><button type="button" id="language" lang="en" data-en="中文">English</button></header>
+        <section class="stage" aria-label="打字时的样子" data-en-label="How it looks while you type">
+          <div class="try" role="group" aria-label="换个词看看" data-en-label="Try other words"><span data-en="Try typing">试打</span></div>
+          <div class="typed" lang="zh-CN"><p></p><p><u></u><i></i></p></div>
           <div class="hero"></div>
-          <p class="say"><span role="status"></span><small></small><button type="button" class="link" id="still">恢复自动</button><button type="button" class="link" id="undo" title="Ctrl+Z">撤销</button></p>
+          <p class="say"><span role="status"></span><small></small><button type="button" class="link" id="still" data-en="Reset placement">恢复自动</button><button type="button" class="link" id="undo" title="Ctrl+Z" data-en="Undo">撤销</button></p>
         </section>
 
         <section class="start">
-          <p class="ways"><button type="button" class="go" id="choose">选图片</button><span id="or">也可以拖进来，或者按 Ctrl+V 粘贴。一次放很多张也行。</span></p>
-          <p class="note">手机壁纸、电脑壁纸、头像都行。图里的人会缩到候选框右边，四周化进底色。<br />图只在这台电脑上处理，不上传。</p>
+          <p class="ways"><button type="button" class="go" id="choose" data-en="Choose a picture">选图片</button><span id="or" data-en="You can also drag one in, or paste it with Ctrl+V. Many at once is fine too.">也可以拖进来，或者按 Ctrl+V 粘贴。一次放很多张也行。</span></p>
+          <p class="note"><span data-en="Phone wallpapers, desktop wallpapers and profile pictures all work. Whoever is in the picture is scaled down to sit at the right end of the candidate window, and the edges fade into the background color.">手机壁纸、电脑壁纸、头像都行。图里的人会缩到候选框右边，四周化进底色。</span><br /><span data-en="Your pictures stay on this computer. Nothing is uploaded.">图只在这台电脑上处理，不上传。</span></p>
         </section>
 
-        <section class="looks" role="radiogroup" aria-label="样子，按数字键也能换"></section>
-        <section class="tune" aria-label="微调">
-          <label>大小<input type="range" id="size" min="-1.3" max="1.6" step="0.01" /></label>
-          <label>左右<input type="range" id="right" min="-700" max="700" step="2" /></label>
-          <label>淡入<input type="range" id="fade" min="0" max="2000" step="5" /></label>
-          <div class="tones" role="group" aria-label="底色"><span>底色</span><div class="swatches"></div></div>
+        <section class="looks" role="radiogroup" aria-label="样子，按数字键也能换" data-en-label="Looks. The number keys pick one too"></section>
+        <section class="tune" aria-label="微调" data-en-label="Adjust">
+          <label><span data-en="Size">大小</span><input type="range" id="size" min="-1.3" max="1.6" step="0.01" /></label>
+          <label><span data-en="Position">左右</span><input type="range" id="right" min="-700" max="700" step="2" /></label>
+          <label><span data-en="Fade">淡入</span><input type="range" id="fade" min="0" max="2000" step="5" /></label>
+          <div class="tones" role="group" aria-label="底色" data-en-label="Background color"><span data-en="Color">底色</span><div class="swatches"></div></div>
         </section>
-        <section class="ime" aria-label="你的输入法">
-          <span>照你的输入法选：</span>
-          <label>高度<select id="tier">
-            <option value="small">小</option>
-            <option value="medium">中</option>
-            <option value="large">大</option>
-            <option value="xlarge">特大</option>
+        <section class="ime" aria-label="你的输入法" data-en-label="Your IME">
+          <span data-en="Match your IME settings:">照你的输入法选：</span>
+          <label><span data-en="Height">高度</span><select id="tier">
+            <option value="small" data-en="Small">小</option>
+            <option value="medium" data-en="Medium">中</option>
+            <option value="large" data-en="Large">大</option>
+            <option value="xlarge" data-en="Extra-large">特大</option>
           </select></label>
-          <label>字号<select id="font-size">
+          <label><span data-en="Font size">字号</span><select id="font-size">
             <option>14</option>
             <option>16</option>
             <option>18</option>
             <option>20</option>
           </select></label>
-          <label>每页<select id="per-page">
-            <option value="3">3 个</option>
-            <option value="4">4 个</option>
-            <option value="5">5 个</option>
-            <option value="6">6 个</option>
-            <option value="7">7 个</option>
-            <option value="8">8 个</option>
-            <option value="9">9 个</option>
+          <label><span data-en="Candidates">每页</span><select id="per-page">
+            <option value="3" data-en="3">3 个</option>
+            <option value="4" data-en="4">4 个</option>
+            <option value="5" data-en="5">5 个</option>
+            <option value="6" data-en="6">6 个</option>
+            <option value="7" data-en="7">7 个</option>
+            <option value="8" data-en="8">8 个</option>
+            <option value="9" data-en="9">9 个</option>
           </select></label>
-          <small>选错了，字会压在图上。</small>
+          <small data-en="If these are wrong, the words will sit on top of the picture.">选错了，字会压在图上。</small>
         </section>
-        <section class="end"><button type="button" class="go" id="save">导出图片</button></section>
-        <footer>个人做的小工具，和微软没有关系。代码在 <a class="link" href="https://github.com/WeiGuang-2099/ime-wallpaper" target="_blank" rel="noreferrer">GitHub</a> 上，按 AGPL-3.0 开源。</footer>
+        <section class="end"><button type="button" class="go" id="save" data-en="Export picture">导出图片</button></section>
+        <footer><span data-en="A small personal project, not affiliated with Microsoft. The code is on ">个人做的小工具，和微软没有关系。代码在 </span><a class="link" href="https://github.com/WeiGuang-2099/ime-wallpaper" target="_blank" rel="noreferrer">GitHub</a><span data-en=" under AGPL-3.0."> 上，按 AGPL-3.0 开源。</span></footer>
 
-        <section class="steps" aria-label="怎么用上" tabindex="-1">
-          <h2>导出好了，还差几步</h2>
+        <section class="steps" aria-label="怎么用上" data-en-label="How to use it" tabindex="-1">
+          <h2 data-en="Exported. A few steps to go">导出好了，还差几步</h2>
           <ol>
-            <li><span id="keep"></span>图没了，背景也就没了。</li>
-            <li><a href="ms-settings:personalization-textinput" class="link">打开系统的“文本输入”设置</a>，点“编辑自定义主题”。第一次用是“添加自定义主题”，动手前先截个图，记下现在用的是哪个主题。</li>
-            <li>在“候选窗口(简体中文)”下面照着选，再保存：
+            <li><span id="keep"></span><span data-en="If the file goes, so does the background.">图没了，背景也就没了。</span></li>
+            <li><a href="ms-settings:personalization-textinput" class="link" data-en="Open “Text input” in Windows Settings">打开系统的“文本输入”设置</a><span data-en=" and click “Edit custom theme”. If you have never made one, the button says “Add custom theme”: take a screenshot first, so you know which theme to go back to.">，点“编辑自定义主题”。第一次用是“添加自定义主题”，动手前先截个图，记下现在用的是哪个主题。</span></li>
+            <li><span data-en="Under “Candidate window (Simplified Chinese)”, choose these, then save:">在“候选窗口(简体中文)”下面照着选，再保存：</span>
               <dl>
-                <div><dt>背景图片</dt><dd id="which"></dd></div>
-                <div><dt>选择契合度</dt><dd>填充</dd></div>
-                <div><dt>图像亮度</dt><dd>不用动</dd></div>
-                <div><dt>建议文本颜色</dt><dd id="text-colour"></dd></div>
+                <div><dt data-en="Background picture">背景图片</dt><dd id="which"></dd></div>
+                <div><dt data-en="Choose a fit">选择契合度</dt><dd data-en="Fill">填充</dd></div>
+                <div><dt data-en="Image brightness">图像亮度</dt><dd data-en="Leave it as it is">不用动</dd></div>
+                <div><dt data-en="Suggestion text color">建议文本颜色</dt><dd id="text-colour"></dd></div>
               </dl>
             </li>
           </ol>
-          <p>打字时没变化的话，多半是开着“使用以前版本的微软拼音”，关掉它。</p>
+          <p data-en="If nothing changes when you type, “Use previous version of Microsoft Pinyin” is probably on. Turn it off.">打字时没变化的话，多半是开着“使用以前版本的微软拼音”，关掉它。</p>
           <button type="button" class="go" id="again"></button>
         </section>
       </div>
 
       <div class="bar">
         <span id="told" role="status"></span>
-        <button type="button" id="see-all">看整张图</button>
-        <button type="button" id="change">换一张</button>
-        <button type="button" id="many">一次放很多张</button>
+        <button type="button" id="see-all" data-en="See whole picture">看整张图</button>
+        <button type="button" id="change" data-en="Change picture">换一张</button>
+        <button type="button" id="many" data-en="Add many at once">一次放很多张</button>
       </div>
       <div class="tools">
         <p id="tell"></p>
-        <button type="button" id="both">两个人一起摆</button>
-        <button type="button" id="turn">转 90 度</button>
-        <button type="button" id="flip">左右翻转</button>
-        <label><input type="checkbox" id="not-face" />圈的不是脸</label>
-        <button type="button" id="unmark">去掉圆圈</button>
-        <button type="button" class="go" id="nobody">没有人物，就这样</button>
-        <button type="button" class="go" id="seen">好了</button>
+        <button type="button" id="both" data-en="Show both people">两个人一起摆</button>
+        <button type="button" id="turn" data-en="Rotate 90°">转 90 度</button>
+        <button type="button" id="flip" data-en="Flip">左右翻转</button>
+        <label><input type="checkbox" id="not-face" /><span data-en="Not a face">圈的不是脸</span></label>
+        <button type="button" id="unmark" data-en="Remove circle">去掉圆圈</button>
+        <button type="button" class="go" id="nobody" data-en="No one in it, keep this">没有人物，就这样</button>
+        <button type="button" class="go" id="seen" data-en="Done">好了</button>
       </div>
 
-      <section class="wall" aria-label="放进来的图">
+      <section class="wall" aria-label="放进来的图" data-en-label="Your pictures">
         <header>
           <p id="said" role="status"></p>
-          <button type="button" class="link" id="put-back" title="Ctrl+Z">撤销</button>
-          <button type="button" class="link" id="stop">停下</button>
-          <button type="button" class="go" id="save-all">全部导出</button>
-          <button type="button" class="link" id="add">再加几张</button>
+          <button type="button" class="link" id="put-back" title="Ctrl+Z" data-en="Undo">撤销</button>
+          <button type="button" class="link" id="stop" data-en="Stop">停下</button>
+          <button type="button" class="go" id="save-all" data-en="Export all">全部导出</button>
+          <button type="button" class="link" id="add" data-en="Add more">再加几张</button>
         </header>
         <div class="tiles"></div>
       </section>

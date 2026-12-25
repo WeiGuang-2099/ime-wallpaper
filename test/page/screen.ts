@@ -40,6 +40,7 @@ export class Screen {
     await build({ logLevel: 'error', build: { outDir: join(folder, 'page') }, mode: finds === 'models' ? 'production' : 'by-hand', resolve: { alias: finds === 'pretend' ? [pretend] : [] } });
     const url = pathToFileURL(join(folder, 'page', '输入法壁纸.html')).href;
     const screen = new Screen(await Page.start(url), folder, url);
+    await screen.page.prefer('zh-CN'); // 不管这台电脑是什么语言，都先按中文测。英文的在 english.test.ts 里
     await screen.page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
     await screen.put('人.png', PERSON);
     return screen;

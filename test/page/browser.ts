@@ -109,6 +109,11 @@ export class Page {
     await this.until(`document.readyState === 'complete'`);
   }
 
+  /** 浏览器想要哪几种语言，先要的在前，像 'en-US,en'。下次打开网页起算数。 */
+  async prefer(languages: string): Promise<void> {
+    await this.send('Emulation.setUserAgentOverride', { userAgent: await this.read('navigator.userAgent'), acceptLanguage: languages });
+  }
+
   resize(width: number, height: number, deviceScaleFactor = 1): Promise<void> {
     return this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: false });
   }

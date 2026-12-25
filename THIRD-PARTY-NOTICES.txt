@@ -1,20 +1,23 @@
 输入法壁纸里用到的别人的东西
+Third-party material used in IME Wallpaper
 
 自动找头用了三个模型和一个跑模型的程序。三个模型在 models 文件夹里，和原作者放出来的一模一样，没有改过。打包出来的网页里带着这四样，也带着这份声明。
+Finding heads takes three models and a program that runs them. The three models are in the models folder, exactly as their authors published them, with no changes. The packaged page contains all four, together with this notice.
 
 ------------------------------------------------------------------------
-1. anime_head_detection，找头用的，models/head.onnx
+1. anime_head_detection，找头用的 / finds heads，models/head.onnx
 
-来源：https://huggingface.co/deepghs/anime_head_detection
-文件：head_detect_v1.6_t_yv9/model.onnx，同一个文件夹里有能接着训练的 model.pt
-许可证：AGPL-3.0。模型文件里写的是它，模型页面上写的是 MIT，这里按 AGPL-3.0。全文见 LICENSE，网页里接在这份声明后面。
+来源 / Source: https://huggingface.co/deepghs/anime_head_detection
+文件 / File: head_detect_v1.6_t_yv9/model.onnx，同一个文件夹里有能接着训练的 model.pt / the same folder has model.pt, which can be trained further
+许可证 / License: AGPL-3.0。模型文件里写的是它，模型页面上写的是 MIT，这里按 AGPL-3.0。全文见 LICENSE，网页里接在这份声明后面。
+The model file says AGPL-3.0, its web page says MIT. It is treated as AGPL-3.0 here. The full text is in LICENSE, and follows this notice in the packaged page.
 
 ------------------------------------------------------------------------
-2. YuNet，找眼睛用的，models/yunet.onnx
+2. YuNet，找眼睛用的 / finds eyes，models/yunet.onnx
 
-来源：https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
-文件：face_detection_yunet_2023mar.onnx
-许可证：MIT
+来源 / Source: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+文件 / File: face_detection_yunet_2023mar.onnx
+许可证 / License: MIT
 
 MIT License
 
@@ -39,10 +42,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-3. lbpcascade_animeface，找动漫脸用的，models/lbpcascade_animeface.xml
+3. lbpcascade_animeface，找动漫脸用的 / finds anime faces，models/lbpcascade_animeface.xml
 
-来源：https://github.com/nagadomi/lbpcascade_animeface
-许可证：MIT
+来源 / Source: https://github.com/nagadomi/lbpcascade_animeface
+许可证 / License: MIT
 
 The MIT License (MIT)
 
@@ -67,11 +70,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-4. ONNX Runtime Web 1.31.1，跑模型的程序，npm 上的 onnxruntime-web
+4. ONNX Runtime Web 1.31.1，跑模型的程序 / runs the models，npm: onnxruntime-web
 
-来源：https://github.com/microsoft/onnxruntime
-许可证：MIT
-它自己用到的别人的程序：https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt
+来源 / Source: https://github.com/microsoft/onnxruntime
+许可证 / License: MIT
+它自己用到的别人的程序 / Its own third-party notices: https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt
 
 MIT License
 

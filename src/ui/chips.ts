@@ -5,6 +5,7 @@ import type { Recipe } from '../core/recipe.ts';
 import type { Raster } from '../core/resample.ts';
 import { gapPosition, layoutWindow } from '../core/windowModel.ts';
 import { get, make, pen, putPixels, rgb } from './dom.ts';
+import { inEnglish, t } from './language.ts';
 import { keyOf, type Look } from './looks.ts';
 import { lengthsOf, wordsOf } from './samples.ts';
 import type { Session } from './session.ts';
@@ -22,8 +23,8 @@ export interface Chips {
   paint(look: Look, recipe: Recipe, from: Pick<Session, 'picture' | 'draw'>): void;
 }
 
-/** 左边写字的地方有多宽。 */
-const LABEL = 74;
+/** 左边写字的地方有多宽。英文的词长一点。 */
+const label = () => (inEnglish() ? 98 : 74);
 
 export function createChips(box: HTMLElement, pick: (look: Look) => void): Chips {
   const chips = new Map<string, { readonly element: HTMLElement; drawn?: { picture: Raster; how: string } }>();
@@ -57,6 +58,7 @@ export function createChips(box: HTMLElement, pick: (look: Look) => void): Chips
       list = choices;
       if (!same) box.replaceChildren(...choices.map((choice) => chipFor(choice).element));
       box.style.setProperty('--columns', String(choices.length / 2));
+      box.style.setProperty('--label', `${label()}px`);
       choices.forEach((choice, i) => {
         const { element } = chipFor(choice);
         const { look, name, base } = choice;
@@ -64,7 +66,7 @@ export function createChips(box: HTMLElement, pick: (look: Look) => void): Chips
         get('.n', element).textContent = String(i + 1);
         get('.t', element).textContent = name;
         element.setAttribute('aria-checked', String(on));
-        element.setAttribute('aria-label', `${name}，${look.dark ? '深底白字' : '浅底黑字'}`);
+        element.setAttribute('aria-label', name + (look.dark ? t('，深底白字', ', white text on dark') : t('，浅底黑字', ', black text on light')));
         element.tabIndex = on ? 0 : -1;
         element.classList.toggle('dark', look.dark);
         element.style.setProperty('--own', rgb(base));
@@ -74,7 +76,7 @@ export function createChips(box: HTMLElement, pick: (look: Look) => void): Chips
       const chip = chipFor({ look });
       const { clientWidth: width, clientHeight: height } = chip.element;
       if (!width) return; // 现在看不见
-      const how = JSON.stringify([recipe, width, height, devicePixelRatio]);
+      const how = JSON.stringify([recipe, width, height, devicePixelRatio, label()]);
       if (chip.drawn?.picture === picture && chip.drawn.how === how) return;
       chip.drawn = { picture, how };
 
@@ -84,7 +86,7 @@ export function createChips(box: HTMLElement, pick: (look: Look) => void): Chips
       const pixel = devicePixelRatio;
       const strip = draw(recipe, Math.min((areaWidth * shrink * pixel) / CANVAS_WIDTH, 0.5), { strip: (height / shrink / areaWidth) * CANVAS_WIDTH, quick: true });
       const unit = strip.width / (areaWidth * shrink); // strip 的多少像素是屏幕上的 1 个
-      const middle = (LABEL + width) / 2 + 4; // 主体摆在写字的地方右边正中间
+      const middle = (label() + width) / 2 + 4; // 主体摆在写字的地方右边正中间
       const left = Math.min(gapPosition(recipe.settings) * strip.width - middle * unit, strip.width - width * unit);
       const canvas = get<HTMLCanvasElement>('canvas', chip.element);
       canvas.width = Math.round(width * pixel);

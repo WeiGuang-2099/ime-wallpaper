@@ -45,9 +45,19 @@ export function baseOf([a, b]: Hue, dark: boolean): RGB {
   return [roundEven(red), roundEven(green), roundEven(blue)];
 }
 
-/** 这种颜色叫什么。同一种颜色，浅的叫粉，深的就叫红了。 */
-export function nameOfHue([a, b]: Hue, dark: boolean): string {
+/** 这种颜色叫什么，中文和英文。同一种颜色，浅的叫粉，深的就叫红了。 */
+export function nameOfHue([a, b]: Hue, dark: boolean): [zh: string, en: string] {
   const angle = (Math.atan2(b, a) * 180) / Math.PI;
-  const names: [upTo: number, name: string][] = [[-135, '青'], [-70, '蓝'], [-15, '紫'], [30, dark ? '红' : '粉'], [75, dark ? '棕' : '橙'], [110, '黄'], [165, '绿'], [180, '青']];
-  return names.find(([upTo]) => angle <= upTo)![1];
+  const names: [upTo: number, zh: string, en: string][] = [
+    [-135, '青', 'teal'],
+    [-70, '蓝', 'blue'],
+    [-15, '紫', 'purple'],
+    dark ? [30, '红', 'red'] : [30, '粉', 'pink'],
+    dark ? [75, '棕', 'brown'] : [75, '橙', 'orange'],
+    [110, '黄', 'yellow'],
+    [165, '绿', 'green'],
+    [180, '青', 'teal'],
+  ];
+  const [, zh, en] = names.find(([upTo]) => angle <= upTo)!;
+  return [zh, en];
 }
