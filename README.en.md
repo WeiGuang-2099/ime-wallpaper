@@ -45,7 +45,7 @@ I looked around, didn't find a tool that did what I wanted, and made one. Phone 
 
 ## Your pictures stay on your computer
 
-Your picture is only read inside your browser, and the result is saved straight to Downloads. There is no server behind the page. From adding a picture to exporting it, the page makes no network requests.
+Your picture is only read inside your browser, and the result is saved straight to Downloads. There is no server behind the page. From adding a picture to exporting it, the page makes no network requests. There is also a rule at the top of the page, a Content-Security-Policy, that makes the browser block any request the code might make by accident.
 
 All the code is here, under AGPL-3.0. Anyone can see what it does, and anyone who publishes a changed version has to publish its source code too. If you'd rather not trust the download, [build it yourself](#build-it-yourself).
 
