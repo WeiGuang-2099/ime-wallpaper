@@ -80,14 +80,14 @@ export function createChips(box: HTMLElement, pick: (look: Look) => void): Chips
       if (chip.drawn?.picture === picture && chip.drawn.how === how) return;
       chip.drawn = { picture, how };
 
-      const { perPage, tier, fontSize } = recipe.settings;
-      const { areaWidth, areaHeight } = layoutWindow(lengthsOf(wordsOf('hello', perPage)), tier, fontSize);
+      const { settings } = recipe;
+      const { areaWidth, areaHeight } = layoutWindow(lengthsOf(wordsOf('hello', settings.perPage)), settings);
       const shrink = Math.min(1, height / areaHeight); // 候选框比小块高，就缩小了放
       const pixel = devicePixelRatio;
       const strip = draw(recipe, Math.min((areaWidth * shrink * pixel) / CANVAS_WIDTH, 0.5), { strip: (height / shrink / areaWidth) * CANVAS_WIDTH, quick: true });
       const unit = strip.width / (areaWidth * shrink); // strip 的多少像素是屏幕上的 1 个
       const middle = (label() + width) / 2 + 4; // 主体摆在写字的地方右边正中间
-      const left = Math.min(gapPosition(recipe.settings) * strip.width - middle * unit, strip.width - width * unit);
+      const left = Math.min(gapPosition(settings) * strip.width - middle * unit, strip.width - width * unit);
       const canvas = get<HTMLCanvasElement>('canvas', chip.element);
       canvas.width = Math.round(width * pixel);
       canvas.height = Math.round(height * pixel);

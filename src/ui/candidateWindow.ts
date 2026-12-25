@@ -1,5 +1,5 @@
 // 画一个候选框，和系统里的一样大：图铺在下面，字和按钮盖在上面。尺寸全部来自 windowModel。
-import { ITEM_GAP, ITEMS_START, layoutWindow, TEXT_START, type WindowLayout, type WindowSettings } from '../core/windowModel.ts';
+import { BUTTONS, centreOf, ITEM_GAP, layoutWindow, type Button, type WindowLayout, type WindowSettings } from '../core/windowModel.ts';
 import { make, pen } from './dom.ts';
 import { lengthsOf } from './samples.ts';
 
@@ -24,33 +24,37 @@ export function createCandidateWindow(): CandidateWindow {
   const frame = element.firstElementChild as HTMLElement;
   const [picture, ink] = [...frame.children] as HTMLElement[];
   const canvas = picture.firstElementChild as HTMLCanvasElement;
-  let layout = layoutWindow([1], 'medium', 16);
+  let layout = layoutWindow([1], { tier: 'medium', fontSize: 16 });
+  /** 浏览器照系统的"文本大小"把整个网页放大了，这里要缩回去，才和真的一样大。 */
+  let actual = 1;
   let shrink = 1;
 
   return {
     element,
     get area() {
-      return { width: layout.areaWidth * shrink, height: layout.areaHeight * shrink };
+      return { width: layout.areaWidth * actual * shrink, height: layout.areaHeight * actual * shrink };
     },
     get shrink() {
       return shrink;
     },
     show(words, settings, whiteText = false, background = '#f6f6f6') {
-      layout = layoutWindow(lengthsOf(words), settings.tier, settings.fontSize);
+      layout = layoutWindow(lengthsOf(words), settings);
+      actual = 1 / (settings.textScale ?? 1);
       frame.style.cssText = `width:${layout.width}px;height:${layout.height}px`;
       frame.classList.toggle('dark', whiteText);
       picture.style.background = background;
-      ink.innerHTML = drawInk(words, layout, settings.fontSize, whiteText);
+      ink.innerHTML = drawInk(words, layout, whiteText);
     },
     fit(room) {
-      shrink = Math.min(1, room / layout.width);
-      frame.style.transform = shrink < 1 ? `scale(${shrink})` : '';
-      element.style.width = `${layout.width * shrink}px`;
-      element.style.height = `${layout.height * shrink}px`;
+      shrink = Math.min(1, room / (layout.width * actual));
+      const scale = actual * shrink;
+      frame.style.transform = scale === 1 ? '' : `scale(${scale})`;
+      element.style.width = `${layout.width * scale}px`;
+      element.style.height = `${layout.height * scale}px`;
     },
     paint(strip) {
-      const width = Math.round(layout.areaWidth * shrink * devicePixelRatio);
-      const height = Math.round(layout.areaHeight * shrink * devicePixelRatio);
+      const width = Math.round(layout.areaWidth * actual * shrink * devicePixelRatio);
+      const height = Math.round(layout.areaHeight * actual * shrink * devicePixelRatio);
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -69,24 +73,28 @@ export function createCandidateWindow(): CandidateWindow {
 }
 
 /** 字和按钮。words 只来自写死的例子。 */
-function drawInk(words: readonly string[], { width, height, margin, itemWidths, itemHeight }: WindowLayout, size: number, white: boolean): string {
+function drawInk(words: readonly string[], layout: WindowLayout, white: boolean): string {
+  const { width, height, margin, itemsStart, itemWidths, itemHeight, numberStart, textStart, textSize, iconGrowth } = layout;
   const colour = white ? '#fff' : '#000';
   const y = height / 2;
-  let x = ITEMS_START + margin;
+  let x = itemsStart + margin;
   const chosen = `<b style="left:${x}px;top:${(height - itemHeight) / 2}px;width:${itemWidths[0]}px;height:${itemHeight}px;border-radius:4px;background:${white ? 'rgb(255 255 255/.14)' : 'rgb(0 0 0/.055)'}"></b>
     <b style="left:${x}px;top:${y - 8}px;width:3px;height:16px;border-radius:1.5px;background:${white ? '#4cc2ff' : '#0067c0'}"></b>`;
-  const type = `font-size:${size}px;line-height:${height}px`;
+  const type = `font-size:${textSize}px;line-height:${height}px`;
   const items = words.map((word, i) => {
-    const item = `<span class="n" style="left:${x + TEXT_START / 2}px;${type}">${i + 1}</span><span class="word" style="left:${x + TEXT_START}px;${type}">${word}</span>`;
+    const item = `<span style="left:${x + numberStart}px;${type}">${i + 1}</span><span class="word" style="left:${x + textStart}px;${type}">${word}</span>`;
     x += itemWidths[i] + ITEM_GAP;
     return item;
   });
+  const line = (fromRight: number, moves: number) => `M${centreOf({ fromRight, moves }, layout)} ${y - 14}v28`;
+  const icon = (button: Button, shape: string) => `<g transform="translate(${centreOf(button, layout)} ${y}) scale(${1 + iconGrowth / 16})">${shape}</g>`;
   // 上一页（在第一页是灰的）、下一页、表情、展开
-  const buttons = `<svg width="118" height="${height}" style="left:${width - margin - 118}px" fill="${colour}">
-    <path d="M6 ${y - 14}v28M59 ${y - 14}v28M88 ${y - 14}v28" stroke="${colour}" stroke-opacity=".12"/>
-    <path fill-opacity=".35" d="M23.7 ${y - 4.6}L17.1 ${y}L23.7 ${y + 4.6}z"/><path d="M41.7 ${y - 4.6}L48.3 ${y}L41.7 ${y + 4.6}z"/>
-    <rect x="67.3" y="${y - 5.6}" width="13.4" height="12.3" rx="3" fill="none" stroke="${colour}" stroke-width="1.3"/>
-    <circle cx="75.1" cy="${y - 4.7}" r="2.5"/><circle cx="79.3" cy="${y - 4.7}" r="2.5"/><path d="M72.8 ${y - 4}h8.8l-4.4 4.6z"/>
-    <path d="M96.7 ${y - 2.6}l5.6 5.6l5.6-5.6" fill="none" stroke="${colour}" stroke-width="1.3"/></svg>`;
+  const buttons = `<svg width="${width}" height="${height}" fill="${colour}">
+    <path d="${line(112, 4)}${line(59, 2)}${line(30, 1)}" stroke="${colour}" stroke-opacity=".12"/>
+    ${icon(BUTTONS.previous, '<path fill-opacity=".35" d="M3 -4.6L-3.6 0L3 4.6z"/>')}
+    ${icon(BUTTONS.next, '<path d="M-3 -4.6L3.6 0L-3 4.6z"/>')}
+    ${icon(BUTTONS.emoji, `<rect x="-6.7" y="-5.6" width="13.4" height="12.3" rx="3" fill="none" stroke="${colour}" stroke-width="1.3"/>
+    <circle cx="1.1" cy="-4.7" r="2.5"/><circle cx="5.3" cy="-4.7" r="2.5"/><path d="M-1.2 -4h8.8l-4.4 4.6z"/>`)}
+    ${icon(BUTTONS.expand, `<path d="M-5.6 -2.6l5.6 5.6l5.6 -5.6" fill="none" stroke="${colour}" stroke-width="1.3"/>`)}</svg>`;
   return chosen + items.join('') + buttons;
 }

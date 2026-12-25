@@ -24,6 +24,7 @@ import { above, beside, whole, type Focus } from './ui/scene.ts';
 import { openSession, whyNot, type Session } from './ui/session.ts';
 import { readSettings, saveSettings } from './ui/settings.ts';
 import { judge, layOut, makeSheet, measure, type Sheet } from './ui/sheet.ts';
+import { readTextScale } from './ui/textScale.ts';
 import { TOO_LARGE, TOO_MANY, type Trouble } from './ui/trouble.ts';
 import { createTune, swatchesFor } from './ui/tune.ts';
 import { createWall, MOST } from './ui/wall.ts';
@@ -45,7 +46,7 @@ let exported: string | undefined;
 /** 正在打开一张图。 */
 let opening = false;
 let trouble: Trouble | undefined;
-let settings: WindowSettings = readSettings();
+let settings: WindowSettings = { ...readSettings(), textScale: readTextScale() };
 let sample: SampleId = 'hello';
 /** 拖的时候停在这一种上，免得自动选的底色来回变，页面跟着跳。 */
 let holding: Look | undefined;
@@ -88,7 +89,7 @@ const quick = document.createElement('canvas');
 /** 先画一版糙的，几十毫秒就好。 */
 function draft(recipe: Recipe): Raster {
   const scale = Math.min(Math.round(hero.area.width * devicePixelRatio) / CANVAS_WIDTH, 0.45);
-  const strip = stripHeight(layoutWindow(lengthsOf(words()), settings.tier, settings.fontSize));
+  const strip = stripHeight(layoutWindow(lengthsOf(words()), settings));
   const made = session!.draw(recipe, scale, { strip, quick: true });
   hero.paint(putPixels(made, quick));
   return made;

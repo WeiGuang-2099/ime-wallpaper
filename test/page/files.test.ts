@@ -6,9 +6,10 @@ import { analyse } from '../../src/core/analyse.ts';
 import { makeRecipe } from '../../src/core/recipe.ts';
 import { createRenderer } from '../../src/core/render.ts';
 import { circledFace } from '../../src/core/subject.ts';
+import { layoutWindow } from '../../src/core/windowModel.ts';
 import { picture, withPerson } from '../pictures.ts';
 import { decodePng } from './png.ts';
-import { noBrowser, PERSON, Screen } from './screen.ts';
+import { near, noBrowser, PERSON, Screen } from './screen.ts';
 
 describe('放图和导出', { skip: noBrowser }, () => {
   let s: Screen;
@@ -139,6 +140,20 @@ describe('放图和导出', { skip: noBrowser }, () => {
     await s.open();
     assert.equal(await s.page.read(`document.querySelector('#per-page').value`), '3');
     await s.page.read(`localStorage.clear()`);
+  });
+
+  test('系统的"文本大小"是 110% 时，候选框照着变宽，显示出来还是和真的一样大', async () => {
+    // 浏览器会照着它把整个网页放大，网页加上 text-scale 标签就不放大。测试用的浏览器没有这一项，这里装成有。
+    const { identifier } = await s.page.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(window, 'devicePixelRatio', { get: () => (document.querySelector('meta[name=text-scale]') ? 1.5 : 1.65) })` });
+    await s.open('人.png');
+    const [drawn, shown, pixels] = await s.page.read<number[]>(`[parseFloat(document.querySelector('.hero .win').style.width), document.querySelector('.hero .fit').getBoundingClientRect().width, document.querySelector('.hero canvas').width]`);
+    const { width, areaWidth } = layoutWindow([2, 2, 1, 1, 1, 1, 1], { tier: 'medium', fontSize: 16, textScale: 1.1 });
+    near(drawn, width, 0.01, '按多宽画的');
+    near(shown * 1.1, width, 0.1, '显示多宽');
+    near(pixels, areaWidth * 1.5, 1, '真的有几个像素');
+    await s.page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+    await s.open('人.png');
+    near(await s.page.read(`document.querySelector('.hero .fit').getBoundingClientRect().width`), layoutWindow([2, 2, 1, 1, 1, 1, 1], { tier: 'medium', fontSize: 16 }).width, 0.1, '没有放大时');
   });
 
   test('很小、很细、全黑、全白、透明的图都放得进去', async () => {

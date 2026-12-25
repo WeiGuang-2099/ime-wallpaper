@@ -16,8 +16,7 @@ export interface Sheet {
 }
 
 export function makeSheet({ draw }: Pick<Session, 'draw'>, recipe: Recipe): Sheet {
-  const { tier, fontSize } = recipe.settings;
-  const strip = draw(recipe, CHECK_SCALE, { strip: stripHeight(layoutWindow([1], tier, fontSize)) });
+  const strip = draw(recipe, CHECK_SCALE, { strip: stripHeight(layoutWindow([1], recipe.settings)) });
   return { recipe, strip, light: brightnessOf(strip) };
 }
 
@@ -42,7 +41,7 @@ export interface Laid {
 export function layOut(sheet: Sheet, moved: boolean): Laid {
   const { recipe: { settings, base, whiteText }, strip } = sheet;
   const words = wordsOf('hello', settings.perPage);
-  const high = Math.ceil(stripHeight(layoutWindow(lengthsOf(words), settings.tier, settings.fontSize)) * CHECK_SCALE);
+  const high = Math.ceil(stripHeight(layoutWindow(lengthsOf(words), settings)) * CHECK_SCALE);
   const above = Math.max(0, Math.floor((strip.height - high) / 2));
   return {
     strip: crop(strip, 0, above, strip.width, strip.height - above),

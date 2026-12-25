@@ -17,11 +17,11 @@ test('白底黑字全看得清，白底白字全看不清', () => {
 });
 
 test('哪个词后面黑了一块，就说是哪个词；按钮也一样', () => {
-  const window = layoutWindow(lengths, 'medium', 16);
+  const window = layoutWindow(lengths, settings);
   const pixel = 1200 / window.areaWidth;
-  const starts = window.itemWidths.map((_, i) => 4 + 12 + window.itemWidths.slice(0, i).reduce((sum, w) => sum + w + 4, 0));
+  const starts = window.itemWidths.map((_, i) => window.itemsStart - 1 + 12 + window.textStart + window.itemWidths.slice(0, i).reduce((sum, w) => sum + w + 4, 0));
   for (const i of [0, 2, 6]) {
-    const [from, to] = [(starts[i] ?? 0) + 24, (starts[i] ?? 0) + 24 + 16];
+    const [from, to] = [starts[i] ?? 0, (starts[i] ?? 0) + 16];
     const { words, buttons } = checkList(brightnessOf(picture(1200, 160, (x) => (x > from * pixel && x < to * pixel ? [40, 40, 40] : [250, 250, 250]))), lengths, settings, false);
     assert.deepEqual(words.flatMap((v, k) => (v < WORD_LIMIT ? [k] : [])), [i]);
     assert.ok(buttons.every((v) => v > 15));
