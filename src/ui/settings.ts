@@ -24,9 +24,10 @@ export function readSettings(): WindowSettings {
   }
 }
 
-export function saveSettings(settings: WindowSettings): void {
+/** 系统的"文本大小"不记，每次打开都重新看。 */
+export function saveSettings({ tier, fontSize, perPage }: WindowSettings): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(settings));
+    localStorage.setItem(KEY, JSON.stringify({ tier, fontSize, perPage }));
   } catch {
     // 存不了就算了，下次再选一遍
   }

@@ -5,6 +5,7 @@ import { analyse } from '../src/core/analyse.ts';
 import { brightnessOf, checkList, CHECK_SCALE } from '../src/core/check.ts';
 import { adjust, makeRecipe } from '../src/core/recipe.ts';
 import { createRenderer } from '../src/core/render.ts';
+import { plannedWindow } from '../src/core/windowModel.ts';
 import { readPicture, type Case, type LookData } from './look-data.ts';
 
 export interface Difference {
@@ -14,7 +15,7 @@ export interface Difference {
   share: number;
   /** 位置最多差多少画布像素，放大倍数差千分之几。 */
   moved: number;
-  /** 量出来的对比度最多差几成。只比按 CHECK_SCALE 画的，原型都是缩放到那么大才量。 */
+  /** 量出来的对比度最多差几成。只比按 CHECK_SCALE 画的，原型都是缩放到那么大才量。字的位置也按原型的来，那时还没有真截图。 */
   contrast: number;
   sameBase: boolean;
 }
@@ -40,7 +41,7 @@ function compare(c: Case, data: LookData): Difference {
 
   const light = brightnessOf(made);
   const ratios = (c.u === CHECK_SCALE ? c.lists : []).flatMap((list) => {
-    const got = checkList(light, list.lengths, settings, recipe.whiteText);
+    const got = checkList(light, list.lengths, settings, recipe.whiteText, plannedWindow(list.lengths, settings));
     return [...got.words.map((v, i) => v / list.words[i]), ...got.buttons.map((v, i) => v / list.buttons[i])];
   });
   const { placement } = recipe;

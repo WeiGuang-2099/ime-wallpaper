@@ -2,7 +2,7 @@
 import { contrast, luminance } from './colour.ts';
 import { clamp, percentile, roundEven } from './numbers.ts';
 import type { Raster } from './resample.ts';
-import { BUTTONS, ITEM_GAP, ITEMS_START, layoutWindow, TEXT_START, type WindowSettings } from './windowModel.ts';
+import { BUTTONS, centreOf, ITEM_GAP, layoutWindow, type WindowSettings } from './windowModel.ts';
 import { sentenceLists, typicalLists } from './wordLists.ts';
 
 /** 及格线，是通用的易读标准：字 4.5，图标 3。 */
@@ -38,9 +38,9 @@ export interface ListCheck {
   readonly buttons: readonly number[];
 }
 
-/** 打出这几个候选时（lengths 是每个几个字），每个字、每个按钮看不看得清。 */
-export function checkList(light: Brightness, lengths: readonly number[], { tier, fontSize }: WindowSettings, whiteText: boolean): ListCheck {
-  const window = layoutWindow(lengths, tier, fontSize);
+/** 打出这几个候选时（lengths 是每个几个字），每个字、每个按钮看不看得清。window 不写就是真的候选框。 */
+export function checkList(light: Brightness, lengths: readonly number[], settings: WindowSettings, whiteText: boolean, window = layoutWindow(lengths, settings)): ListCheck {
+  const { numberStart, textStart, textSize } = window;
   const pixel = light.width / window.areaWidth;
   const ink = whiteText ? 1 : 0;
   /** 左右从 from 到 to、上下离中线 half 以内，取其中最不利的一小部分，免得一两个杂点就算不及格。 */
@@ -61,15 +61,15 @@ export function checkList(light: Brightness, lengths: readonly number[], { tier,
     return contrast(ink, level);
   };
 
-  let left = ITEMS_START - 1 + window.margin;
+  let left = window.itemsStart - 1 + window.margin;
   const words = lengths.map((n, i) => {
-    const value = measure(left + TEXT_START / 2 - 1, left + TEXT_START + 1 + fontSize * n, fontSize * 0.65, 10);
+    const value = measure(left + numberStart - 1, left + textStart + 1 + textSize * n, textSize * 0.65, 10);
     left += window.itemWidths[i] + ITEM_GAP;
     return value;
   });
-  const buttons = [BUTTONS.next, BUTTONS.emoji, BUTTONS.expand].map(({ fromRight, half }) => {
-    const centre = window.areaWidth + 1 - window.margin - fromRight;
-    return measure(centre - half, centre + half, 7, 25);
+  const buttons = [BUTTONS.next, BUTTONS.emoji, BUTTONS.expand].map((button) => {
+    const centre = centreOf(button, window) - 1;
+    return measure(centre - button.half, centre + button.half, 7, 25);
   });
   return { words, buttons };
 }
