@@ -1,5 +1,7 @@
 # 输入法壁纸
 
+[English](README.en.md)
+
 把图片做成 Windows 11 微软拼音候选框的背景图。
 
 | 原图 | 候选框 |
